@@ -1,0 +1,9 @@
+{
+  "runId": "local-pass",
+  "items": [
+    { "scenario": "httpbin", "profile": "load", "rate": 20, "durationSec": 20 }
+  ],
+  "overall": { "errorRate": 0.01 },
+  "targets": { "httpbin": "http://echo:8080" },
+  "safety": { "errorRate": 0.2, "p99Ms": 5000 }
+}

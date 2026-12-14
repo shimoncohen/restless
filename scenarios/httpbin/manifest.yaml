@@ -1,0 +1,17 @@
+name: httpbin
+service: go-httpbin
+source: manual
+expectedLatencyMs: 50
+endpoints:
+  - method: GET
+    path: /get
+  - method: GET
+    path: /uuid
+  - method: POST
+    path: /anything
+writeEnabled:
+  - POST /anything
+goals:
+  p95Ms: 200
+  errorRate: 0.01
+  checkRate: 0.99

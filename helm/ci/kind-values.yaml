@@ -1,0 +1,52 @@
+fullnameOverride: restless
+cloudProvider:
+  flavor: kind
+image:
+  repository: restless-app
+  tag: dev
+db:
+  secretName: restless-db
+resources:
+  value:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { cpu: '1', memory: 512Mi }
+appConfig:
+  db: { host: postgres.restless.svc.cluster.local, port: 5432, database: restless, schema: restless, username: restless }
+  kubernetes:
+    namespace: restless-runs
+    image: restless-runner:dev
+    scenarioImages: [restless-examples:dev]
+    # Loaded straight into kind, so there is no registry to pull from.
+    imagePullPolicy: IfNotPresent
+    resources:
+      requests: { cpu: 100m, memory: 64Mi }
+      limits: { cpu: '1', memory: 256Mi }
+    capacityPerPod: 10
+    terminationGraceSec: 30
+    pollIntervalSec: 2
+  results:
+    # The e2e waits for the copy, so it does not wait the default 90 s.
+    serviceMetricsDelaySec: 5
+  limits:
+    maxConcurrentRuns: 3
+    maxPodsPerRun: 3
+  # 0: only the e2e's own scan runs, so its counts are its own.
+  discovery:
+    scanIntervalSec: 0
+  environments:
+    - name: local
+      isProd: false
+      # scripts/e2e-kind.sh adds the backend's own API by its Service URL; the catalog stub is a scenario's source.
+      allowedHosts: [httpbin.restless-runs.svc.cluster.local, restless.restless.svc.cluster.local, catalog-stub.restless-metrics.svc.cluster.local]
+      maxRate: 100
+      authSecret: { name: target-auth, key: token }
+      safety: { errorRate: 0.2, p99Ms: 5000 }
+      scanNamespaces: [restless-runs]
+    # The stub scripts/e2e-kind.sh runs serves the Service the scan finds and the Prometheus API.
+    - name: metrics
+      isProd: false
+      allowedHosts: [metrics-stub.restless-metrics.svc.cluster.local]
+      maxRate: 100
+      safety: { errorRate: 0.2, p99Ms: 5000 }
+      scanNamespaces: [restless-metrics]
+      prometheusUrl: http://metrics-stub.restless-metrics.svc.cluster.local:8080

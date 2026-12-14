@@ -1,0 +1,8 @@
+{
+  "namespace": "team-a",
+  "selector": {
+    "app.kubernetes.io/name": "no-such-service"
+  },
+  "start": 1795018669,
+  "end": 1795019269
+}

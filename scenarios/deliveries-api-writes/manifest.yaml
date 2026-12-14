@@ -1,0 +1,42 @@
+name: deliveries-api-writes
+service: deliveries-api
+source: manual
+expectedLatencyMs: 100
+endpoints:
+  - method: POST
+    path: /quotes
+writeEnabled:
+  - POST /quotes
+goals:
+  p95Ms: 500
+  errorRate: 0.01
+  checkRate: 0.99
+params:
+  zone:
+    type: source
+    source: zones
+  service:
+    type: enum
+    from: zone.service
+  stops:
+    type: list
+    min: 1
+    max: 50
+  stop:
+    type: geo
+    within: zone.area
+    nearDeg: 0.05
+sources:
+  zones:
+    api: zones-api
+    method: GET
+    path: /zones
+    query:
+      active: 'true'
+      limit: 1000
+    items: data.zones
+    id: id
+    label: name
+    fields:
+      service: service
+      area: area

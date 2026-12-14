@@ -1,0 +1,25 @@
+{{- if and (eq (include "restless.cloudProviderFlavor" .) "openshift") .Values.route.enabled -}}
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ include "restless.fullname" . }}
+  labels:
+    {{- include "restless.labels" . | nindent 4 }}
+  {{- if .Values.route.timeout.enabled }}
+  annotations:
+    haproxy.router.openshift.io/timeout: {{ .Values.route.timeout.duration }}
+  {{- end }}
+spec:
+  {{- if .Values.route.host }}
+  host: {{ .Values.route.host }}
+  {{- end }}
+  path: {{ .Values.route.path | default "/" }}
+  to:
+    kind: Service
+    name: {{ include "restless.fullname" . }}
+  {{- if .Values.route.tls.enabled }}
+  tls:
+    termination: {{ .Values.route.tls.termination | quote }}
+    insecureEdgeTerminationPolicy: {{ .Values.route.tls.insecureEdgeTerminationPolicy | quote }}
+  {{- end }}
+{{- end }}

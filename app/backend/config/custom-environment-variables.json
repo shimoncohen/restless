@@ -1,0 +1,14 @@
+{
+  "telemetry": {
+    "tracing": {
+      "isEnabled": { "__name": "TELEMETRY_TRACING_ENABLED", "__format": "boolean" },
+      "url": "TELEMETRY_TRACING_URL"
+    },
+    "logger": {
+      "level": "LOG_LEVEL"
+    }
+  },
+  "server": {
+    "port": { "__name": "SERVER_PORT", "__format": "number" }
+  }
+}

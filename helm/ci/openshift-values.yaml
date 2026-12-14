@@ -1,0 +1,21 @@
+cloudProvider:
+  flavor: openshift
+  dockerRegistryUrl: registry.example.com
+image:
+  tag: v0.1.0
+route:
+  host: restless.apps.example.com
+db:
+  secretName: restless-db
+appConfig:
+  db: { host: postgres.example.com, port: 5432, database: restless, schema: restless, username: restless }
+  kubernetes:
+    namespace: restless-runs
+    image: registry.example.com/restless-runner:v0.1.0
+  environments:
+    - name: dev
+      isProd: false
+      allowedHosts: [api.dev.example.com]
+      maxRate: 500
+      safety: { errorRate: 0.2, p99Ms: 5000 }
+      scanNamespaces: [team-a-dev, team-b-dev]

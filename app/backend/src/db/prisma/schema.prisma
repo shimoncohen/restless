@@ -1,0 +1,354 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RunState {
+  pending
+  starting
+  running
+  collecting
+  passed
+  failed
+  // Runs that ended before goals were judged; no run ends in this state any more.
+  finished
+  aborted
+  error
+
+  @@map("run_state")
+}
+
+enum Verdict {
+  passed
+  failed
+
+  @@map("verdict")
+}
+
+enum ArtifactKind {
+  summary
+  report
+  samples
+  requests
+
+  @@map("artifact_kind")
+}
+
+model Run {
+  id                     String                   @id
+  environment            String
+  state                  RunState                 @default(pending)
+  startedBy              String                   @map("started_by")
+  image                  String
+  pods                   Int
+  peakRate               Int                      @map("peak_rate")
+  targets                Json
+  overall                Json?
+  safety                 Json
+  reason                 String?
+  exitCodes              Json?                    @map("exit_codes")
+  // pod indices whose container the kernel killed for going over its memory limit, set when the pods have all ended
+  oomKilledPods          Int[]                    @default([]) @map("oom_killed_pods")
+  restartedFrom          String?                  @map("restarted_from")
+  stopRequestedAt        DateTime?                @map("stop_requested_at")
+  // set with stopRequestedAt when the backend stopped a multi-pod run because its merged live numbers broke a breakpoint item's goals; reason then holds why
+  breakpointStoppedAt    DateTime?                @map("breakpoint_stopped_at")
+  // sha256 of the token the run's pods upload with; the token itself is only in the run's Kubernetes Secret
+  uploadTokenHash        String?                  @map("upload_token_hash")
+  // when the pods had all ended; the run waits up to results.uploadGraceSec from then for missing uploads
+  collectingAt           DateTime?                @map("collecting_at")
+  // the goals' verdict, also for an aborted or error run that has results
+  verdict                Verdict?
+  // some pods' results were missing, so the verdict covers only the pods that uploaded
+  incomplete             Boolean                  @default(false)
+  // request-log parts a pod uploaded that the storage budget refused, so the export is missing lines
+  requestsRefused        Int                      @default(0) @map("requests_refused")
+  // null until pod 0 reports how the scenario's teardown went
+  teardownStatus         TeardownStatus?          @map("teardown_status")
+  teardownMessage        String?                  @map("teardown_message")
+  teardownReportedAt     DateTime?                @map("teardown_reported_at")
+  createdAt              DateTime                 @default(now()) @map("created_at")
+  startedAt              DateTime?                @map("started_at")
+  endedAt                DateTime?                @map("ended_at")
+  // set when a copy pass over every target of the run finished; null means the run is still due one
+  serviceMetricsCopiedAt DateTime?                @map("service_metrics_copied_at")
+  updatedAt              DateTime                 @updatedAt @map("updated_at")
+  items                  RunItem[]
+  locks                  TargetLock[]
+  podResults             RunPod[]
+  artifacts              RunArtifact[]
+  results                RunResult[]
+  timeseries             RunTimeseries[]
+  setup                  RunSetup?
+  loadDone               RunPodLoadDone[]
+  serviceMetrics         RunServiceMetric[]
+  servicePodMetrics      RunServicePodMetric[]
+  serviceMetricStatus    RunServiceMetricStatus[]
+
+  @@index([environment, state])
+  @@index([environment, createdAt])
+  @@map("runs")
+}
+
+model RunItem {
+  id             Int    @id @default(autoincrement())
+  runId          String @map("run_id")
+  run            Run    @relation(fields: [runId], references: [id], onDelete: Cascade)
+  position       Int
+  scenario       String
+  profile        String
+  rate           Int
+  durationSec    Int    @map("duration_sec")
+  goals          Json?
+  mix            Json?
+  values         Json?
+  // set with the run's breakpointStoppedAt, on the item whose merged live numbers broke a goal
+  breakpointRate Float? @map("breakpoint_rate")
+
+  @@unique([runId, position])
+  @@map("run_items")
+}
+
+model TargetLock {
+  target    String   @id
+  runId     String   @map("run_id")
+  run       Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([runId])
+  @@map("target_locks")
+}
+
+model RunPod {
+  runId            String   @map("run_id")
+  run              Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  pod              Int
+  exitCode         Int      @map("exit_code")
+  // from the pod's cgroup; null when the pod could not read them or has no memory limit
+  memoryPeakBytes  BigInt?  @map("memory_peak_bytes")
+  memoryLimitBytes BigInt?  @map("memory_limit_bytes")
+  // the most VUs the pod's k6 had at once, from its summary; null when unreadable
+  vusMax           Int?     @map("vus_max")
+  completedAt      DateTime @default(now()) @map("completed_at")
+
+  @@id([runId, pod])
+  @@map("run_pods")
+}
+
+enum TeardownStatus {
+  ok
+  failed
+
+  @@map("teardown_status")
+}
+
+// Pod 0's setup() result for the other pods; deleted when the run ends
+model RunSetup {
+  runId     String   @id @map("run_id")
+  run       Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  data      Json?
+  // set when pod 0's setup() threw; the watcher then ends the run as error
+  error     String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("run_setups")
+}
+
+// Not a run_pods column: a run_pods row means the pod reported its exit code, which comes after its load is done.
+model RunPodLoadDone {
+  runId  String   @map("run_id")
+  run    Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  pod    Int
+  doneAt DateTime @default(now()) @map("done_at")
+
+  @@id([runId, pod])
+  @@map("run_pod_load_done")
+}
+
+model RunArtifact {
+  id        Int          @id @default(autoincrement())
+  runId     String       @map("run_id")
+  run       Run          @relation(fields: [runId], references: [id], onDelete: Cascade)
+  pod       Int
+  kind      ArtifactKind
+  // only the requests kind has more than one file per pod, numbered from 0
+  part      Int          @default(0)
+  gzip      Bytes
+  size      Int
+  lines     Int?
+  // lines the pod did not record because it hit its cap; set on its last part
+  skipped   Int?
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  @@unique([runId, pod, kind, part])
+  @@index([kind, createdAt])
+  @@map("run_artifacts")
+}
+
+model RunResult {
+  id                Int    @id @default(autoincrement())
+  runId             String @map("run_id")
+  run               Run    @relation(fields: [runId], references: [id], onDelete: Cascade)
+  // null is the whole run
+  item              Int?
+  requests          Int
+  errors            Int
+  errorRate         Float? @map("error_rate")
+  achievedRate      Float? @map("achieved_rate")
+  p50Ms             Float? @map("p50_ms")
+  p90Ms             Float? @map("p90_ms")
+  p95Ms             Float? @map("p95_ms")
+  p99Ms             Float? @map("p99_ms")
+  maxMs             Float? @map("max_ms")
+  checksRate        Float? @map("checks_rate")
+  droppedIterations Int    @map("dropped_iterations")
+  breakpointRate    Float? @map("breakpoint_rate")
+  goals             Json
+
+  @@index([runId])
+  @@map("run_results")
+}
+
+model RunTimeseries {
+  id     Int      @id @default(autoincrement())
+  runId  String   @map("run_id")
+  run    Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  // null is the whole run
+  item   Int?
+  bucket DateTime
+  rate   Float
+  errors Int
+  p95Ms  Float?   @map("p95_ms")
+
+  @@index([runId, item, bucket])
+  @@map("run_timeseries")
+}
+
+enum ServiceMetricStatus {
+  ok
+  partial
+  notReported
+  notScanned
+  notConfigured
+  unavailable
+
+  @@map("service_metric_status")
+}
+
+// One row per target and series; restarts is a single point at the end of the window
+model RunServiceMetric {
+  runId     String   @map("run_id")
+  run       Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  target    String
+  series    String
+  unit      String
+  // [[unixSec, value]]
+  points    Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([runId, target, series])
+  @@map("run_service_metrics")
+}
+
+// series: cpu, memory, cpuLimit or memoryLimit
+model RunServicePodMetric {
+  runId     String   @map("run_id")
+  run       Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  target    String
+  pod       String
+  series    String
+  unit      String
+  // [[unixSec, value]]
+  points    Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([runId, target, pod, series])
+  @@map("run_service_pod_metrics")
+}
+
+// A target without a row here has not been copied yet
+model RunServiceMetricStatus {
+  runId    String              @map("run_id")
+  run      Run                 @relation(fields: [runId], references: [id], onDelete: Cascade)
+  target   String
+  status   ServiceMetricStatus
+  message  String?
+  copiedAt DateTime            @default(now()) @map("copied_at")
+
+  @@id([runId, target])
+  @@map("run_service_metric_status")
+}
+
+enum ApiSource {
+  scan
+  manual
+
+  @@map("api_source")
+}
+
+model Api {
+  id          Int           @id @default(autoincrement())
+  environment String
+  // scanned: label (else Service name) plus spec title, set when first seen (see scanApiName); manual: the name given
+  name        String
+  source      ApiSource
+  // the newest spec version among the current instances (all instances when none is), which the endpoints are built from
+  specHash    String?       @map("spec_hash")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+  instances   ApiInstance[]
+  endpoints   Endpoint[]
+
+  @@unique([environment, name])
+  @@map("apis")
+}
+
+model ApiInstance {
+  id              Int       @id @default(autoincrement())
+  apiId           Int       @map("api_id")
+  api             Api       @relation(fields: [apiId], references: [id], onDelete: Cascade)
+  // <namespace>/<service> for a scanned Service, "manual" for the one instance of a manual API
+  name            String
+  namespace       String?
+  service         String?
+  baseUrl         String    @map("base_url")
+  // where the spec is fetched from on each scan; null for an uploaded spec or an API without one
+  specUrl         String?   @map("spec_url")
+  specHash        String?   @map("spec_hash")
+  spec            Json?
+  // when any instance of the API first had this spec version; the newest version is the one first seen last
+  specFirstSeenAt DateTime? @map("spec_first_seen_at")
+  // the last scan that listed its Service, or the manual add
+  lastSeenAt      DateTime  @map("last_seen_at")
+
+  @@unique([apiId, name])
+  @@map("api_instances")
+}
+
+model Endpoint {
+  id          Int     @id @default(autoincrement())
+  apiId       Int     @map("api_id")
+  api         Api     @relation(fields: [apiId], references: [id], onDelete: Cascade)
+  method      String
+  path        String
+  operationId String? @map("operation_id")
+  isWrite     Boolean @map("is_write")
+
+  @@unique([apiId, method, path])
+  @@map("endpoints")
+}
+
+model NamespaceScan {
+  environment String
+  namespace   String
+  // when the last scan that listed the namespace started; an instance last seen before it is gone
+  scannedAt   DateTime @map("scanned_at")
+
+  @@id([environment, namespace])
+  @@map("namespace_scans")
+}

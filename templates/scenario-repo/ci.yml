@@ -1,0 +1,99 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  runner:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.marker.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - id: marker
+        run: |
+          version="$(tr -d '\r' < restless-scenarios.yaml \
+            | sed -n 's/^runner:[[:space:]]*["'"'"']\?\([0-9][0-9A-Za-z.+-]*\)["'"'"']\?[[:space:]]*$/\1/p' | head -n1)"
+          [ -n "$version" ] || { echo "restless-scenarios.yaml has no runner version" >&2; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: runner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      RUNNER_IMAGE: ${{ vars.RESTLESS_RUNNER_IMAGE || '@@RUNNER_IMAGE@@' }}
+      RUNNER_VERSION: ${{ needs.runner.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: >-
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" "$RUNNER_IMAGE:v$RUNNER_VERSION"
+          node /restless/tools/scripts/verify-scenarios.mjs --repo /repo
+      - run: >-
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" "$RUNNER_IMAGE:v$RUNNER_VERSION"
+          node /restless/tools/scripts/test-repo.mjs --repo /repo
+
+  image:
+    needs: [runner, check]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      RUNNER_IMAGE: ${{ vars.RESTLESS_RUNNER_IMAGE || '@@RUNNER_IMAGE@@' }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - id: target
+        env:
+          REGISTRY_VAR: ${{ vars.REGISTRY }}
+          REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: |
+          printf '%s' "$GITHUB_REF_NAME" | grep -Eq '^v[0-9A-Za-z._-]+$' \
+            || { echo "tag $GITHUB_REF_NAME must look like v1.2.3" >&2; exit 1; }
+          if [ -n "$REGISTRY_VAR" ]; then
+            if [ -z "$REGISTRY_USER" ] || [ -z "$REGISTRY_TOKEN" ]; then
+              echo "REGISTRY is set, so REGISTRY_USER and REGISTRY_TOKEN must both be set" >&2
+              exit 1
+            fi
+            registry="$REGISTRY_VAR"
+            custom=true
+          else
+            registry="ghcr.io/$GITHUB_REPOSITORY_OWNER"
+            custom=false
+          fi
+          registry="$(printf '%s' "$registry" | tr '[:upper:]' '[:lower:]')"
+          repo="$(printf '%s' "${GITHUB_REPOSITORY#*/}" | tr '[:upper:]' '[:lower:]')"
+          {
+            echo "custom=$custom"
+            echo "host=${registry%%/*}"
+            echo "name=$registry/$repo:$GITHUB_REF_NAME"
+          } >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4.4.1
+      - if: steps.target.outputs.custom == 'false'
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - if: steps.target.outputs.custom == 'true'
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ${{ steps.target.outputs.host }}
+          username: ${{ secrets.REGISTRY_USER }}
+          password: ${{ secrets.REGISTRY_TOKEN }}
+      - uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          push: true
+          provenance: false
+          sbom: false
+          build-args: RUNNER=${{ env.RUNNER_IMAGE }}:v${{ needs.runner.outputs.version }}
+          tags: ${{ steps.target.outputs.name }}

@@ -1,0 +1,16 @@
+services:
+  echo:
+    image: mccutchen/go-httpbin:2.26.0
+  k6:
+    build: .
+    profiles: [run]
+    depends_on: [echo]
+    environment:
+      # Empty by default so `docker compose up echo` works; main.js refuses to start without it.
+      RESTLESS_RUN: ${RESTLESS_RUN:-}
+      RESTLESS_RESULTS_DIR: /results
+      RESTLESS_AUTH_TOKEN: ${RESTLESS_AUTH_TOKEN:-}
+    volumes:
+      - ./results:/results
+    ports:
+      - "5665:5665"

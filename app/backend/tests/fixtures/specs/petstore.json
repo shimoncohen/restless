@@ -1,0 +1,15 @@
+{
+  "openapi": "3.0.1",
+  "info": { "title": "petstore", "version": "1.0.0" },
+  "paths": {
+    "/pets": {
+      "get": { "operationId": "listPets", "responses": { "200": { "description": "OK" } } },
+      "post": { "operationId": "createPet", "responses": { "201": { "description": "Created" } } }
+    },
+    "/pets/{petId}": {
+      "parameters": [{ "name": "petId", "in": "path", "required": true, "schema": { "type": "string" } }],
+      "get": { "operationId": "getPet", "responses": { "200": { "description": "OK" } } },
+      "delete": { "responses": { "204": { "description": "Deleted" } } }
+    }
+  }
+}

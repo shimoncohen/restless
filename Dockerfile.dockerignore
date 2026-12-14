@@ -1,0 +1,12 @@
+*
+!docker/entrypoint.sh
+!docker/segment.sh
+!docker/upload.js
+!docker/load-scenarios.sh
+!docker/compose-registry.sh
+!scenarios/
+!package.json
+!package-lock.json
+!vitest.config.js
+!scripts/
+!tests/stubs/

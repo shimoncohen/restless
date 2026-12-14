@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": ["tests"],
+  "tsc-alias": {
+    // The baseUrl replacer would rewrite the `config` package import to the local config/ folder.
+    "replacers": { "base-url": { "enabled": false } }
+  }
+}

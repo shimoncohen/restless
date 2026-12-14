@@ -1,0 +1,71 @@
+# Platform settings, read from the file named by RESTLESS_APP_CONFIG. The DB password comes only from RESTLESS_DB_PASSWORD.
+# Relative to this file. In the cluster an init container copies /scenarios from the runner image.
+scenariosDir: ../../../scenarios
+db:
+  host: localhost
+  port: 5432
+  database: restless
+  schema: restless
+  username: restless
+kubernetes:
+  namespace: restless-runs
+  image: restless-runner:dev
+  # Loaded straight into kind, so there is no registry to pull from. Absent: Always, or IfNotPresent for an image pinned by digest.
+  imagePullPolicy: IfNotPresent
+  # Scenario images (built FROM the image above) are stacked at pod start; an empty list runs the scenarios inside `image`.
+  # scenarioImages: [registry.example.com/restless-runner:1.0.0]
+  resources:
+    requests: { cpu: 250m, memory: 128Mi }
+    limits: { cpu: '1', memory: 512Mi }
+  # req/s one k6 pod sustains; measure it with a calibration run per environment and k6 upgrade.
+  capacityPerPod: 200
+  # Upper limit; the VUs a pod gets are fitted from the memory limit and the two keys below, and never exceed this.
+  vusPerPod: 100
+  # MiB one VU takes while sending, and what a pod takes before any VU; a pod holds (90% of its memory limit - base) / per-VU.
+  memoryPerVuMi: 3.6
+  podBaseMemoryMi: 128
+  activeDeadlineMarginSec: 120
+  terminationGraceSec: 60
+  pollIntervalSec: 5
+  sweepIntervalSec: 300
+  # A run still starting without a Job after this long is marked error by the sweep.
+  startGraceSec: 120
+results:
+  # The backend's address as the k6 pods reach it: in a cluster its Service URL; for kind, see scripts/dev-kind.sh.
+  backendUrl: http://172.18.0.1:8080
+  # The largest result file a pod may upload, in MB.
+  maxUploadMb: 256
+  # Pods upload before they exit, so a pod still missing this long after the last pod ended will never upload.
+  uploadGraceSec: 30
+  reportRetentionDays: 365
+  # Exported request logs are kept this long, and all of them together may take up to the budget in MB; a part over it is refused.
+  requestsRetentionDays: 7
+  requestsBudgetMb: 3072
+  # Seconds after a run ends before its service metrics are copied; the last scrape lands up to 30 s after the run. Default 90.
+  serviceMetricsDelaySec: 90
+limits:
+  maxConcurrentRuns: 3
+  maxPodsPerRun: 10
+discovery:
+  # How often every environment is scanned; 0 turns the scheduled scan off ("Scan now" still works).
+  scanIntervalSec: 3600
+  # Per spec request, so a Service that never answers holds a scan up at most this long.
+  fetchTimeoutSec: 5
+  # Larger specs are refused (413 for an uploaded one). Add API accepts a request body of up to twice this, to allow for JSON escaping.
+  maxSpecMb: 5
+environments:
+  - name: local
+    isProd: false
+    # Hostnames only, compared with each target URL's hostname.
+    allowedHosts: [httpbin.restless-runs.svc.cluster.local]
+    # Optional; absent means no rate limit.
+    maxRate: 500
+    # Optional. A pre-existing Secret in the run namespace; its key is passed to pods as RESTLESS_AUTH_TOKEN. Omit for targets without auth.
+    authSecret: { name: target-auth, key: token }
+    safety: { errorRate: 0.2, p99Ms: 5000 }
+    # Namespaces whose Services are scanned for /docs/api.json; the backend needs `list services` in each.
+    # Empty or absent turns scanning off; APIs can still be added by hand.
+    scanNamespaces: []
+    # Optional, no trailing slash; absent means the report says service metrics are not configured.
+    # Only Services whose pods publish http_request_duration_seconds and process_* metrics show data.
+    prometheusUrl: http://prometheus.monitoring.svc.cluster.local:9090

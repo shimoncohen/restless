@@ -1,0 +1,9 @@
+{
+  "namespace": "team-a",
+  "selector": {
+    "app.kubernetes.io/name": "orders-api",
+    "app.kubernetes.io/instance": "orders"
+  },
+  "start": 1795018669,
+  "end": 1795019269
+}

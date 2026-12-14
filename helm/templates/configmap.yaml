@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "restless.fullname" . }}
+  labels:
+    {{- include "restless.labels" . | nindent 4 }}
+data:
+  app.yaml: |-
+    {{- include "restless.appConfig" . | nindent 4 }}

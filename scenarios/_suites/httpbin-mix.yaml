@@ -1,0 +1,14 @@
+name: httpbin-mix
+items:
+  - scenario: httpbin
+    profile: load
+    rate: 30
+    durationSec: 60
+    goals:
+      p95Ms: 150
+  - scenario: httpbin
+    profile: spike
+    rate: 50
+    durationSec: 60
+overall:
+  errorRate: 0.01

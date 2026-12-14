@@ -1,0 +1,12 @@
+{
+  "data": {
+    "total": 1,
+    "zones": {
+      "id": "11111111-1111-1111-1111-111111111111",
+      "name": "north-zone",
+      "service": "standard",
+      "active": true,
+      "area": "{\"type\":\"Polygon\",\"coordinates\":[[[10,10],[10,20],[20,20],[20,10],[10,10]]]}"
+    }
+  }
+}

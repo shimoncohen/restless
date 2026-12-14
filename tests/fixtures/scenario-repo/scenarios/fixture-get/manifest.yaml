@@ -1,0 +1,13 @@
+name: fixture-get
+service: go-httpbin
+source: manual
+expectedLatencyMs: 50
+endpoints:
+  - method: GET
+    path: /get
+  - method: GET
+    path: /uuid
+goals:
+  p95Ms: 200
+  errorRate: 0.01
+  checkRate: 0.99

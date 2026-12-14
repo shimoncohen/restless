@@ -1,0 +1,163 @@
+{{- $appConfig := include "restless.appConfig" . -}}
+{{- $pullSecret := include "restless.imagePullSecretName" . -}}
+{{- $configEnv := list (dict "name" "RESTLESS_APP_CONFIG" "value" "/etc/restless/app.yaml") (dict "name" "RESTLESS_DB_PASSWORD" "valueFrom" (dict "secretKeyRef" (dict "name" .Values.db.secretName "key" .Values.db.secretKey))) -}}
+{{- $configMount := dict "name" "config" "mountPath" "/etc/restless/app.yaml" "subPath" "app.yaml" "readOnly" true -}}
+{{- $resources := ternary .Values.resources.value dict .Values.resources.enabled -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "restless.fullname" . }}
+  labels:
+    {{- include "restless.labels" . | nindent 4 }}
+spec:
+  # Scans and the run watcher are not guarded against a second copy, so one replica, and never two during an upgrade.
+  replicas: 1
+  strategy:
+    type: Recreate
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
+  selector:
+    matchLabels:
+      {{- include "restless.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "restless.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      annotations:
+        checksum/config: {{ $appConfig | sha256sum }}
+        {{- if .Values.metrics.scrape }}
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ .Values.env.targetPort | quote }}
+        prometheus.io/path: /metrics
+        {{- end }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "restless.fullname" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- if $pullSecret }}
+      imagePullSecrets:
+        - name: {{ $pullSecret | quote }}
+      {{- end }}
+      initContainers:
+        {{- $scenarioImages := .Values.appConfig.kubernetes.scenarioImages | default list }}
+        # The scenarios come from the image the runs use, so the backend applies the rules the pods run.
+        - name: scenarios
+          image: {{ .Values.appConfig.kubernetes.image }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- if $scenarioImages }}
+          command: [restless-load-scenarios, --runtime, /work/scenarios]
+          {{- else }}
+          command: [cp, -r, /scenarios/., /work/scenarios/]
+          {{- end }}
+          volumeMounts:
+            - name: scenarios
+              mountPath: /work/scenarios
+          resources:
+            {{- toYaml $resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+        {{- range $i, $image := $scenarioImages }}
+        - name: scenarios-{{ $i }}
+          image: {{ $image | quote }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          command: [restless-load-scenarios, /work/scenarios]
+          volumeMounts:
+            - name: scenarios
+              mountPath: /work/scenarios
+          resources:
+            {{- toYaml $resources | nindent 12 }}
+          securityContext:
+            {{- toYaml $.Values.containerSecurityContext | nindent 12 }}
+        {{- end }}
+        - name: migrate
+          image: {{ include "restless.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: [node, db/migrate.js]
+          env:
+            {{- toYaml $configEnv | nindent 12 }}
+          volumeMounts:
+            {{- toYaml (list $configMount) | nindent 12 }}
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            {{- toYaml $resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+      containers:
+        - name: backend
+          image: {{ include "restless.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            {{- toYaml $configEnv | nindent 12 }}
+            - name: SERVER_PORT
+              value: {{ .Values.env.targetPort | quote }}
+            - name: LOG_LEVEL
+              value: {{ .Values.env.logLevel | quote }}
+            - name: TELEMETRY_TRACING_ENABLED
+              value: {{ .Values.env.tracing.enabled | quote }}
+            {{- if .Values.env.tracing.enabled }}
+            - name: TELEMETRY_TRACING_URL
+              value: {{ .Values.global.tracing.url | default .Values.env.tracing.url | quote }}
+            {{- end }}
+            {{- with .Values.extraEnvVars }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.env.targetPort }}
+              protocol: {{ .Values.env.protocol }}
+          volumeMounts:
+            {{- toYaml (list $configMount) | nindent 12 }}
+            - name: tmp
+              mountPath: /tmp
+            - name: scenarios
+              mountPath: /work/scenarios
+              readOnly: true
+            {{- range $i, $env := .Values.appConfig.environments }}
+            {{- if $env.authSecret }}
+            - name: auth-{{ $i }}
+              mountPath: /etc/restless/auth/{{ $env.name }}
+              readOnly: true
+            {{- end }}
+            {{- end }}
+          {{- range $probe := list "livenessProbe" "readinessProbe" }}
+          {{- with index $.Values $probe }}
+          {{- if .enabled }}
+          {{ $probe }}:
+            initialDelaySeconds: {{ .initialDelaySeconds }}
+            timeoutSeconds: {{ .timeoutSeconds }}
+            failureThreshold: {{ .failureThreshold }}
+            httpGet:
+              path: {{ .path }}
+              port: http
+          {{- end }}
+          {{- end }}
+          {{- end }}
+          resources:
+            {{- toYaml $resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "restless.fullname" . }}
+        - name: scenarios
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        {{- range $i, $env := .Values.appConfig.environments }}
+        {{- if $env.authSecret }}
+        - name: auth-{{ $i }}
+          secret:
+            secretName: {{ $env.authSecret.name }}
+            optional: true
+            items:
+              - key: {{ $env.authSecret.key }}
+                path: token
+        {{- end }}
+        {{- end }}

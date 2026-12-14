@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "restless.fullname" . }}
+  labels:
+    {{- include "restless.labels" . | nindent 4 }}
+spec:
+  ports:
+    - name: http
+      port: {{ .Values.env.port }}
+      targetPort: {{ .Values.env.targetPort }}
+      protocol: {{ .Values.env.protocol }}
+  selector:
+    {{- include "restless.selectorLabels" . | nindent 4 }}

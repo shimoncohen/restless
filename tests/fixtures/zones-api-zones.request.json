@@ -1,0 +1,8 @@
+{
+  "method": "GET",
+  "path": "/zones",
+  "query": {
+    "active": "true",
+    "limit": "1000"
+  }
+}

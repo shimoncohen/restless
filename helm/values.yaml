@@ -1,0 +1,153 @@
+global:
+  cloudProvider: {}
+  tracing: {}
+
+nameOverride: ''
+fullnameOverride: ''
+revisionHistoryLimit: 5
+
+cloudProvider:
+  dockerRegistryUrl: ''
+  imagePullSecretName: ''
+  flavor: openshift
+
+image:
+  repository: restless
+  # Empty means v<appVersion>.
+  tag: ''
+  pullPolicy: IfNotPresent
+
+env:
+  port: 8080
+  targetPort: 8080
+  protocol: TCP
+  logLevel: info
+  tracing:
+    enabled: false
+    url: http://localhost:4318/v1/traces
+
+# A pre-existing Secret; the chart only references it.
+db:
+  secretName: ''
+  secretKey: password
+
+resources:
+  enabled: true
+  value:
+    requests: { cpu: 200m, memory: 256Mi }
+    limits: { cpu: 800m, memory: 512Mi }
+
+livenessProbe:
+  enabled: true
+  initialDelaySeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+  path: /liveness
+
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 5
+  timeoutSeconds: 5
+  failureThreshold: 6
+  path: /liveness
+
+podLabels: {}
+podAnnotations: {}
+
+metrics:
+  scrape: true
+
+# No runAsUser or fsGroup: OpenShift's restricted SCC assigns them, and both images set a numeric USER.
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+# Applied to every container, init containers included; the app writes only to the /tmp emptyDir.
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+  readOnlyRootFilesystem: true
+
+extraEnvVars: []
+
+route:
+  enabled: true
+  path: /
+  host: ''
+  timeout:
+    enabled: false
+    duration: 60s
+  tls:
+    enabled: true
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+
+# Rendered only when the cloud provider flavor is not openshift.
+ingress:
+  enabled: false
+  path: /
+  pathType: Prefix
+  host: ''
+  className: ''
+  annotations: {}
+  tls: []
+
+# The platform config, same keys as app/backend/config/app.example.yaml. The chart sets scenariosDir and,
+# when results.backendUrl is empty, points it at this release's Service.
+appConfig:
+  db:
+    host: localhost
+    port: 5432
+    database: restless
+    schema: restless
+    username: restless
+  kubernetes:
+    namespace: restless-runs
+    image: restless-runner:dev
+    # Optional. Scenario images (built FROM the image above) stacked into one scenarios folder at pod start;
+    # empty runs the scenarios inside the image above.
+    # scenarioImages:
+    #   - registry.example.com/restless-runner:1.0.0
+    # Optional. Absent: run pods pull Always, or IfNotPresent for an image pinned by digest (@sha256:), so a moved tag never runs an older cached build.
+    # imagePullPolicy: IfNotPresent
+    resources:
+      requests: { cpu: 250m, memory: 128Mi }
+      limits: { cpu: '1', memory: 512Mi }
+    capacityPerPod: 200
+    # Upper limit; the VUs a pod gets are fitted from the memory limit and the two keys below, and never exceed this.
+    vusPerPod: 100
+    # MiB one VU takes while sending, and what a pod takes before any VU; a pod holds (90% of its memory limit - base) / per-VU.
+    memoryPerVuMi: 3.6
+    podBaseMemoryMi: 128
+    activeDeadlineMarginSec: 120
+    terminationGraceSec: 60
+    pollIntervalSec: 5
+    sweepIntervalSec: 300
+    startGraceSec: 120
+  results:
+    backendUrl: ''
+    maxUploadMb: 256
+    uploadGraceSec: 30
+    reportRetentionDays: 365
+    requestsRetentionDays: 7
+    requestsBudgetMb: 3072
+  limits:
+    maxConcurrentRuns: 3
+    maxPodsPerRun: 10
+  discovery:
+    scanIntervalSec: 3600
+    fetchTimeoutSec: 5
+    maxSpecMb: 5
+  environments:
+    - name: local
+      isProd: false
+      allowedHosts: [httpbin.restless-runs.svc.cluster.local]
+      # Optional; absent means no rate limit.
+      maxRate: 500
+      # Also mounted into the backend (optional) for sources that declare auth; it must exist in the release namespace too.
+      authSecret: { name: target-auth, key: token }
+      safety: { errorRate: 0.2, p99Ms: 5000 }
+      # The chart grants `list services` in each of these namespaces.
+      scanNamespaces: []

@@ -1,0 +1,35 @@
+cloudProvider:
+  flavor: azure
+  dockerRegistryUrl: registry.example.com
+  imagePullSecretName: registry-pull
+image:
+  tag: v0.1.0
+ingress:
+  enabled: true
+  host: restless.example.com
+  className: nginx
+db:
+  secretName: restless-db
+  secretKey: db-password
+appConfig:
+  db: { host: postgres.example.com, port: 5432, database: restless, schema: restless, username: restless }
+  kubernetes:
+    namespace: restless-runs
+    image: registry.example.com/restless-runner:v0.1.0
+  results:
+    backendUrl: http://restless.restless.svc.cluster.local:8080
+  environments:
+    - name: dev
+      isProd: false
+      allowedHosts: [api.dev.example.com]
+      maxRate: 500
+      safety: { errorRate: 0.2, p99Ms: 5000 }
+      scanNamespaces: [apps-dev, shared]
+      prometheusUrl: http://prometheus.monitoring.svc.cluster.local:9090
+    - name: prod
+      isProd: true
+      allowedHosts: [api.example.com]
+      maxRate: 200
+      authSecret: { name: target-auth, key: token }
+      safety: { errorRate: 0.05, p99Ms: 2000 }
+      scanNamespaces: [apps-prod, shared]

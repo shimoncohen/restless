@@ -1,0 +1,23 @@
+openapi: 3.0.1
+info:
+  title: petstore
+  version: 1.0
+x-shared: &shared
+  description: OK
+  weight: 1.0
+paths:
+  /pets:
+    get:
+      operationId: listPets
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, example: 1.0, default: 1 }
+      responses:
+        200: *shared
+        "404": { description: Not found }
+  /pets/{petId}:
+    get:
+      responses:
+        200:
+          <<: *shared

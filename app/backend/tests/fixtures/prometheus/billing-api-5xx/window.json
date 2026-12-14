@@ -1,0 +1,9 @@
+{
+  "namespace": "team-b",
+  "selector": {
+    "app.kubernetes.io/name": "billing-api",
+    "app.kubernetes.io/instance": "billing"
+  },
+  "start": 1794906300,
+  "end": 1794906800
+}
