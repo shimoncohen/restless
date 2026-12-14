@@ -3,11 +3,6 @@ name: build-and-push
 on:
   push:
     tags: ['app-v*', 'scenarios-v*']
-  workflow_call:
-    inputs:
-      tag:
-        type: string
-        required: true
 
 permissions:
   contents: read
@@ -22,7 +17,7 @@ jobs:
     steps:
       - id: parse
         env:
-          TAG: ${{ inputs.tag || github.ref_name }}
+          TAG: ${{ github.ref_name }}
           OWNER: ${{ github.repository_owner }}
         # GHCR refuses image names with upper-case letters, and owners can have them.
         run: |

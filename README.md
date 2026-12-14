@@ -771,12 +771,12 @@ app. release-please keeps one release PR per part on `master`, from the Conventi
 | Scenarios | `scenarios/` | `scenarios-vX.Y.Z` | the image `ghcr.io/<owner>/<repo>-runner:vX.Y.Z` |
 
 `<owner>` is the repo's owner in lower case and `<repo>` the repo's name. Merging a release PR tags
-the release, and the same workflow then builds and pushes that part to GHCR with its own
-`GITHUB_TOKEN`, so no secret is needed. Turn on "Allow GitHub Actions to create and approve pull
-requests" in the repo's Actions settings, or release-please can't open its PRs. Pull requests it opens
-don't start CI by themselves; close and reopen one to run the checks. Pushing a tag by hand also
-builds that part. Check each package's visibility on GitHub: a cluster pulls a private
-package only with a pull secret (`cloudProvider.imagePullSecretName`).
+the release, and the tag builds and pushes that part to GHCR with the workflow's own `GITHUB_TOKEN`.
+release-please itself needs a fine-grained personal access token for this repo, with read and write
+access to contents, issues and pull requests, stored as the `GH_PAT` Actions secret: with the
+built-in token, its tags start no build and CI on its PRs waits for approval. Check each package's
+visibility on GitHub: a cluster pulls a private package only with a pull secret
+(`cloudProvider.imagePullSecretName`).
 
 The chart's `image.tag` defaults to its own version, but the runner image moves on its own: set
 `appConfig.kubernetes.image` to the scenarios version to run, with its tag.
