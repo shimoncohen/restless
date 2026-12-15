@@ -41,7 +41,7 @@ release-please itself needs a fine-grained personal access token for this repo, 
 access to contents, issues and pull requests, stored as the `GH_PAT` Actions secret: with the
 built-in token, its tags start no build and CI on its PRs waits for approval. Check each package's
 visibility on GitHub: a cluster pulls a private package only with a pull secret
-(`cloudProvider.imagePullSecretName`).
+(`cloudProvider.imagePullSecretName` for the backend, `appConfig.kubernetes.imagePullSecrets` for run pods).
 
 The root `Dockerfile`, `docker/`, `package.json`, `package-lock.json`, `vitest.config.js` and `scripts/`
 belong to the runner image but sit outside `scenarios/`, so a change there releases the app; follow it

@@ -35,6 +35,8 @@ The chart creates none of these. Check each one; where a command is given, it mu
   pushes both to GitHub's container registry (GHCR); to build them yourself, use `app/Dockerfile` and `Dockerfile`,
   both from the repo root.
 - The run namespace (`appConfig.kubernetes.namespace`): `oc get ns <run namespace>`.
+- For images in a private registry, each pull Secret listed in `appConfig.kubernetes.imagePullSecrets`, in the run
+  namespace: `oc -n <run namespace> get secret <name>`.
 - The database password Secret in the release namespace, with the key `db.secretKey` (default
   `password`): `oc -n <release namespace> get secret <db.secretName>`.
 - Each environment's target auth Secret (`authSecret`) in the run namespace:

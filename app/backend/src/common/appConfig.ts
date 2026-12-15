@@ -25,6 +25,7 @@ interface KubernetesConfig {
   image: string;
   imagePullPolicy?: 'Always' | 'IfNotPresent' | 'Never';
   scenarioImages?: string[];
+  imagePullSecrets?: string[];
   resources: { requests: Record<string, string>; limits: Record<string, string> };
   capacityPerPod: number;
   vusPerPod: number;
@@ -111,6 +112,7 @@ const schema = {
         image: { type: 'string', minLength: 1 },
         imagePullPolicy: { type: 'string', enum: ['Always', 'IfNotPresent', 'Never'] },
         scenarioImages: { type: 'array', items: { type: 'string', minLength: 1 }, uniqueItems: true },
+        imagePullSecrets: { type: 'array', items: { type: 'string', minLength: 1 }, uniqueItems: true },
         resources: {
           type: 'object',
           additionalProperties: false,

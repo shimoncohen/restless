@@ -112,6 +112,8 @@ appConfig:
     #   - registry.example.com/restless-runner:1.0.0
     # Optional. Absent: run pods pull Always, or IfNotPresent for an image pinned by digest (@sha256:), so a moved tag never runs an older cached build.
     # imagePullPolicy: IfNotPresent
+    # Optional. Pull Secrets for run pods; each must already exist in the run namespace.
+    # imagePullSecrets: [ghcr-pull]
     resources:
       requests: { cpu: 250m, memory: 128Mi }
       limits: { cpu: '1', memory: 512Mi }

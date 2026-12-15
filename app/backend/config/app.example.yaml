@@ -14,6 +14,8 @@ kubernetes:
   imagePullPolicy: IfNotPresent
   # Scenario images (built FROM the image above) are stacked at pod start; an empty list runs the scenarios inside `image`.
   # scenarioImages: [registry.example.com/restless-runner:1.0.0]
+  # Pull Secrets for run pods; each must already exist in `namespace`.
+  # imagePullSecrets: [ghcr-pull]
   resources:
     requests: { cpu: 250m, memory: 128Mi }
     limits: { cpu: '1', memory: 512Mi }
