@@ -28,7 +28,9 @@ The backend and the frontend have their own commands, run from `app/backend` and
 ## Releases
 
 The app and the runner image are versioned on their own, so a new scenario does not release the
-app. release-please keeps one release PR per part on `master`, from the Conventional Commit messages:
+app. release-please keeps one release PR on `master` for both parts, built from the Conventional
+Commit messages. Its title names the app's new version when the app has changes, and its description lists each
+part's version:
 
 | Part | Changes under | Tag | Publishes |
 |---|---|---|---|
