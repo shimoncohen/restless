@@ -9,6 +9,8 @@ Clone the platform repo (`shimoncohen/restless`) and use its scenario skills in
 `.claude/skills/`; tell the skill which repo to write to. The platform's verify, test and changed scripts take
 `--repo <path to this repo>`.
 Scenarios go in `scenarios/<name>/`, their tests in `tests/`.
+The platform's [Your first scenario repo](https://github.com/shimoncohen/restless#your-first-scenario-repo) guide
+lists every step from this repo to a deployed image.
 
 ## Check locally
 

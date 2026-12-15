@@ -1,7 +1,7 @@
 #!/bin/sh
 # Usage: sh scripts/dev-kind.sh [--repo <scenario repo>]...
 # --repo builds each repo's image and stacks it locally; it needs node on the host. Exit codes: 0 ok, 2 usage.
-# The kubeconfig it writes holds only the rights the README lists for the backend, so the e2e proves that list.
+# The kubeconfig it writes holds only the rights docs/backend.md lists for the backend, so the e2e proves that list.
 set -eu
 cd "$(dirname "$0")/.."
 . scripts/lib/scenario-image.sh
