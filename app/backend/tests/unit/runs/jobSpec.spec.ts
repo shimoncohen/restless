@@ -134,6 +134,19 @@ describe('buildJob', () => {
     });
   });
 
+  it('should give run pods the listed image pull Secrets, and none when the list is absent or empty', () => {
+    const pod = (k8s: typeof config.kubernetes) => buildJob(plan(1), k8s, config.results).spec?.template.spec;
+
+    expect(pod({ ...config.kubernetes, imagePullSecrets: ['ghcr-pull', 'other'] })?.imagePullSecrets).toEqual([
+      { name: 'ghcr-pull' },
+      { name: 'other' },
+    ]);
+
+    for (const k8s of [config.kubernetes, { ...config.kubernetes, imagePullSecrets: [] }]) {
+      expect(pod(k8s)).not.toHaveProperty('imagePullSecrets');
+    }
+  });
+
   it('should make the k6 dashboard stream 2 second windows', () => {
     expect(env(1).K6_WEB_DASHBOARD_PERIOD).toBe('2s');
   });

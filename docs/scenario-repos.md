@@ -17,8 +17,9 @@ At pod start, in both the run pods and the backend pod, an init container runs t
 `kubernetes.image` and one loader per listed image into a shared folder, and the pod uses that folder as
 its scenarios folder. A list that is empty or unset runs the scenarios inside `kubernetes.image`, as before.
 The loader refuses an image whose scenario name, or repository name, is already loaded.
-Run pods set no image pull secret, so every listed image must come from a registry the run namespace
-can already pull from.
+Run pods pull with the Secrets named in `kubernetes.imagePullSecrets`, which must exist in the run
+namespace; with none listed, every image must come from a registry the namespace can already pull from.
+The backend pod pulls with `cloudProvider.imagePullSecretName` in the release namespace.
 
 Build a scenario image `FROM` the runner image with `docker/scenario-repo.Dockerfile`. Its build context
 holds `restless-scenarios.yaml`, `_registry.<repo>.js` (from

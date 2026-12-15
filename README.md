@@ -76,9 +76,9 @@ To go from an empty folder to a deployed image:
 6. Release: push a tag that starts with `v`, such as `v0.1.0`. CI builds the image on the runner image and pushes it as
    `ghcr.io/<owner>/<repo>:<tag>`, both lowercased. The scenario repo's README explains how to push to another
    registry.
-7. Deploy: add the image to `appConfig.kubernetes.scenarioImages` in the deployment's values. Run pods set no
-   image pull secret, so the run namespace must be able to pull the image as is: make the package public, or use a
-   registry the namespace can already pull from. See [Deploy with Helm](docs/deploy.md) and
+7. Deploy: add the image to `appConfig.kubernetes.scenarioImages` in the deployment's values. Both the backend pod
+   and the run pods pull it. For a private package, create a pull Secret in the run namespace and list it in
+   `appConfig.kubernetes.imagePullSecrets`, and set `cloudProvider.imagePullSecretName` for the backend pod. See [Deploy with Helm](docs/deploy.md) and
    [Scenario repos and scenario images](docs/scenario-repos.md).
 
 ## Agent skills

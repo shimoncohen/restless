@@ -80,6 +80,7 @@ function buildJob(
           restartPolicy: 'Never',
           automountServiceAccountToken: false,
           terminationGracePeriodSeconds: k8s.terminationGraceSec,
+          ...(k8s.imagePullSecrets && k8s.imagePullSecrets.length > 0 ? { imagePullSecrets: k8s.imagePullSecrets.map((name) => ({ name })) } : {}),
           ...(scenarios ? { initContainers: inits } : {}),
           containers: [
             {

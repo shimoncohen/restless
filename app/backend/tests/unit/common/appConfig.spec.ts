@@ -141,6 +141,19 @@ describe('loadAppConfig', () => {
     expect(() => loadAppConfig(set('reg/a:1'), env)).toThrow('/kubernetes/scenarioImages must be array');
   });
 
+  it('should read a list of image pull Secret names and refuse an empty name, a duplicate and a non-array', () => {
+    const set = (names: unknown): string =>
+      writeVariant((c) => {
+        (c.kubernetes as Record<string, unknown>).imagePullSecrets = names;
+      });
+
+    expect(loadAppConfig(set(['ghcr-pull']), env).kubernetes.imagePullSecrets).toEqual(['ghcr-pull']);
+    expect(loadAppConfig(fixture, env).kubernetes.imagePullSecrets).toBeUndefined();
+    expect(() => loadAppConfig(set(['ghcr-pull', '']), env)).toThrow('/kubernetes/imagePullSecrets/1 must NOT have fewer than 1 characters');
+    expect(() => loadAppConfig(set(['a', 'a']), env)).toThrow('/kubernetes/imagePullSecrets must NOT have duplicate items');
+    expect(() => loadAppConfig(set('ghcr-pull'), env)).toThrow('/kubernetes/imagePullSecrets must be array');
+  });
+
   it('should refuse to start without RESTLESS_DB_PASSWORD', () => {
     expect(() => loadAppConfig(fixture, {})).toThrow('RESTLESS_DB_PASSWORD is not set');
   });
