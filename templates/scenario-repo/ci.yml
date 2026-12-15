@@ -33,11 +33,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - run: >-
-          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" "$RUNNER_IMAGE:v$RUNNER_VERSION"
-          node /restless/tools/scripts/verify-scenarios.mjs --repo /repo
+          docker run --rm --entrypoint node -v "$GITHUB_WORKSPACE:/repo:ro" "$RUNNER_IMAGE:v$RUNNER_VERSION"
+          /restless/tools/scripts/verify-scenarios.mjs --repo /repo
       - run: >-
-          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" "$RUNNER_IMAGE:v$RUNNER_VERSION"
-          node /restless/tools/scripts/test-repo.mjs --repo /repo
+          docker run --rm --entrypoint node -v "$GITHUB_WORKSPACE:/repo:ro" "$RUNNER_IMAGE:v$RUNNER_VERSION"
+          /restless/tools/scripts/test-repo.mjs --repo /repo
 
   image:
     needs: [runner, check]

@@ -36,6 +36,16 @@ describe('new-scenario-repo', () => {
     }
   });
 
+  // The runner's entrypoint starts a k6 run and ignores the command, so a check without --entrypoint never runs.
+  it('runs every docker command in the generated ci.yml with its own entrypoint', () => {
+    const dir = join(tempDir(), 'repo');
+    create(dir);
+    const ci = readFileSync(join(dir, '.github/workflows/ci.yml'), 'utf8');
+    const runs = ci.split(/\n\s*-\s/).filter((step) => /docker run\b/.test(step));
+    expect(runs.length).toBeGreaterThan(0);
+    for (const step of runs) expect(step).toMatch(/docker run\b[^\n]*--entrypoint\s/);
+  });
+
   it('uses the default runner image when none is given', () => {
     const dir = join(tempDir(), 'repo');
     create(dir);
