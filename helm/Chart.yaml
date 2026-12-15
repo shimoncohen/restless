@@ -1,6 +1,8 @@
 apiVersion: v2
 name: restless
-description: "RESTless, AI-native API testing (load, stress and more): the backend serves its UI and runs k6 scenarios as Kubernetes Jobs"
+description: >-
+  RESTless, AI-native API testing (load, stress and more): the backend serves
+  its UI and runs k6 scenarios as Kubernetes Jobs
 type: application
-version: 0.1.0
-appVersion: 0.1.0
+version: 0.2.0
+appVersion: 0.2.0

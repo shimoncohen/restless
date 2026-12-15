@@ -1,8 +1,10 @@
 openapi: 3.0.1
 info:
   title: RESTless
-  description: RESTless backend (AI-native API testing, load, stress and more). Starts k6 runs as Kubernetes Jobs behind safety guards.
-  version: 0.1.0
+  description: >-
+    RESTless backend (AI-native API testing, load, stress and more). Starts k6
+    runs as Kubernetes Jobs behind safety guards.
+  version: 0.2.0
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -10,10 +12,11 @@ paths:
   /environments:
     get:
       operationId: listEnvironments
-      tags: [catalog]
+      tags:
+        - catalog
       summary: lists the environments runs can target
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
@@ -26,10 +29,11 @@ paths:
       - $ref: '#/components/parameters/environment'
     get:
       operationId: listApis
-      tags: [catalog]
+      tags:
+        - catalog
       summary: lists the environment's APIs with their scenario status and last run
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
@@ -37,15 +41,20 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/api'
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
     post:
       operationId: addApi
-      tags: [catalog]
-      summary: adds an API by hand, from a spec URL, an uploaded spec, or a base URL alone
-      description: The API gets one instance, named manual. A spec URL is fetched now and on every scan; its host must be one of the environment's allowed hosts.
+      tags:
+        - catalog
+      summary: >-
+        adds an API by hand, from a spec URL, an uploaded spec, or a base URL
+        alone
+      description: >-
+        The API gets one instance, named manual. A spec URL is fetched now and
+        on every scan; its host must be one of the environment's allowed hosts.
       requestBody:
         required: true
         content:
@@ -53,23 +62,23 @@ paths:
             schema:
               $ref: '#/components/schemas/apiRequest'
       responses:
-        201:
+        '201':
           description: Created
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/apiDetail'
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
-        409:
+        '409':
           description: The environment already has an API with this name
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/error'
-        413:
+        '413':
           description: The spec file is over the discovery spec size limit
           content:
             application/json:
@@ -81,32 +90,38 @@ paths:
       - $ref: '#/components/parameters/api'
     get:
       operationId: getApi
-      tags: [catalog]
-      summary: gets one API with its instances, its endpoints with their write flags, and the scenarios covering them
+      tags:
+        - catalog
+      summary: >-
+        gets one API with its instances, its endpoints with their write flags,
+        and the scenarios covering them
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/apiDetail'
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
     delete:
       operationId: deleteApi
-      tags: [catalog]
+      tags:
+        - catalog
       summary: deletes an API added by hand, with its instance and endpoints
-      description: Scenario files and past runs stay. A scanned API cannot be deleted, as the next scan would add it back.
+      description: >-
+        Scenario files and past runs stay. A scanned API cannot be deleted, as
+        the next scan would add it back.
       responses:
-        204:
+        '204':
           description: Deleted
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
-        409:
+        '409':
           description: The API was found by a scan, not added by hand
           content:
             application/json:
@@ -118,9 +133,13 @@ paths:
       - $ref: '#/components/parameters/api'
     get:
       operationId: getApiSpec
-      tags: [catalog]
+      tags:
+        - catalog
       summary: gets the stored spec of one instance of the API, with its hash
-      description: What a skill generates from; it records specHash in the scenario's manifest. Without instance, the newest spec version, which the endpoints are built from.
+      description: >-
+        What a skill generates from; it records specHash in the scenario's
+        manifest. Without instance, the newest spec version, which the endpoints
+        are built from.
       parameters:
         - name: instance
           in: query
@@ -129,42 +148,48 @@ paths:
             type: string
             maxLength: 200
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/instanceSpec'
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
   /environments/{environment}/scan:
     parameters:
       - $ref: '#/components/parameters/environment'
     post:
       operationId: scanEnvironment
-      tags: [catalog]
-      summary: scans the environment's namespaces and refetches the specs of APIs added by spec URL
-      description: Waits for the scan; a scan already running for the environment is joined, not repeated.
+      tags:
+        - catalog
+      summary: >-
+        scans the environment's namespaces and refetches the specs of APIs added
+        by spec URL
+      description: >-
+        Waits for the scan; a scan already running for the environment is
+        joined, not repeated.
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/scanResult'
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
   /scenarios:
     get:
       operationId: listScenarios
-      tags: [catalog]
+      tags:
+        - catalog
       summary: lists the scenarios in the scenarios directory
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
@@ -175,10 +200,11 @@ paths:
   /repos:
     get:
       operationId: listRepos
-      tags: [catalog]
+      tags:
+        - catalog
       summary: lists the scenario repos this deployment loaded
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
@@ -199,13 +225,19 @@ paths:
         required: true
         schema:
           type: string
-          pattern: '^[A-Za-z][A-Za-z0-9_]*$'
+          pattern: ^[A-Za-z][A-Za-z0-9_]*$
           maxLength: 63
     get:
       operationId: listSourceItems
-      tags: [catalog]
-      summary: lists the items a scenario's source gives, at most 1000, so a run can be limited to some of them
-      description: Reads the source from the base URL in target, with a 10 second timeout, by the manifest's request. The target's host must be one of the environment's allowed hosts. No credential is sent.
+      tags:
+        - catalog
+      summary: >-
+        lists the items a scenario's source gives, at most 1000, so a run can be
+        limited to some of them
+      description: >-
+        Reads the source from the base URL in target, with a 10 second timeout,
+        by the manifest's request. The target's host must be one of the
+        environment's allowed hosts. No credential is sent.
       parameters:
         - name: target
           in: query
@@ -214,7 +246,7 @@ paths:
           schema:
             type: string
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
@@ -222,11 +254,11 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/sourceItem'
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
-        502:
+        '502':
           description: The source could not be read; the message says why
           content:
             application/json:
@@ -235,10 +267,11 @@ paths:
   /profiles:
     get:
       operationId: listProfiles
-      tags: [catalog]
+      tags:
+        - catalog
       summary: lists the load profiles
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
@@ -249,7 +282,8 @@ paths:
   /runs:
     get:
       operationId: listRuns
-      tags: [runs]
+      tags:
+        - runs
       summary: lists runs, newest first
       parameters:
         - name: environment
@@ -262,10 +296,13 @@ paths:
             $ref: '#/components/schemas/runState'
         - name: cleanup
           in: query
-          description: problem lists only the runs whose cleanup failed or was not confirmed, so their data may be left in the target
+          description: >-
+            problem lists only the runs whose cleanup failed or was not
+            confirmed, so their data may be left in the target
           schema:
             type: string
-            enum: [problem]
+            enum:
+              - problem
         - name: limit
           in: query
           schema:
@@ -280,19 +317,24 @@ paths:
             minimum: 0
             default: 0
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/runList'
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
     post:
       operationId: createRun
-      tags: [runs]
+      tags:
+        - runs
       summary: starts a run after every safety guard passes
-      description: Reads each source of the run's scenarios once and hands the items to every pod in a ConfigMap. Answers 400 when a picked item is no longer listed, or when the gzipped sources are over 1,000,000 bytes (narrow the source query), and 502 when a source cannot be read.
+      description: >-
+        Reads each source of the run's scenarios once and hands the items to
+        every pod in a ConfigMap. Answers 400 when a picked item is no longer
+        listed, or when the gzipped sources are over 1,000,000 bytes (narrow the
+        source query), and 502 when a source cannot be read.
       requestBody:
         required: true
         content:
@@ -300,18 +342,20 @@ paths:
             schema:
               $ref: '#/components/schemas/runRequest'
       responses:
-        201:
+        '201':
           description: Created; the Job exists and the run is starting
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/run'
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        409:
+        '409':
           $ref: '#/components/responses/conflict'
-        502:
-          description: Kubernetes refused the Job; the run is recorded as error and its locks are released
+        '502':
+          description: >-
+            Kubernetes refused the Job; the run is recorded as error and its
+            locks are released
           content:
             application/json:
               schema:
@@ -321,48 +365,59 @@ paths:
       - $ref: '#/components/parameters/runId'
     get:
       operationId: getRun
-      tags: [runs]
+      tags:
+        - runs
       summary: gets one run
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/run'
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
   /runs/{runId}/stop:
     parameters:
       - $ref: '#/components/parameters/runId'
     post:
       operationId: stopRun
-      tags: [runs]
+      tags:
+        - runs
       summary: stops a run
-      description: Deletes the Job. The run keeps its target locks and becomes aborted once its pods are gone.
+      description: >-
+        Deletes the Job. The run keeps its target locks and becomes aborted once
+        its pods are gone.
       responses:
-        202:
-          description: Accepted; stopRequestedAt is set and the run ends once its pods are gone
+        '202':
+          description: >-
+            Accepted; stopRequestedAt is set and the run ends once its pods are
+            gone
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/run'
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
-        409:
+        '409':
           $ref: '#/components/responses/ended'
   /runs/{runId}/restart:
     parameters:
       - $ref: '#/components/parameters/runId'
     post:
       operationId: restartRun
-      tags: [runs]
+      tags:
+        - runs
       summary: stops a run and starts a new one with the same config and new rates
-      description: The old run becomes aborted and hands its target locks to the new run in one transaction, after every guard passes. The sources are read again; a picked item the source no longer lists is replaced by another listed item, and the restart answers 400 when none is left.
+      description: >-
+        The old run becomes aborted and hands its target locks to the new run in
+        one transaction, after every guard passes. The sources are read again; a
+        picked item the source no longer lists is replaced by another listed
+        item, and the restart answers 400 when none is left.
       requestBody:
         required: true
         content:
@@ -370,24 +425,28 @@ paths:
             schema:
               $ref: '#/components/schemas/restartRequest'
       responses:
-        201:
+        '201':
           description: Created; the new run, with restartedFrom set to the old run
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/run'
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
-        409:
-          description: The run has already ended, the concurrent-run limit is reached, or a target host is in use by another run
+        '409':
+          description: >-
+            The run has already ended, the concurrent-run limit is reached, or a
+            target host is in use by another run
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/error'
-        502:
-          description: Kubernetes refused the new Job; the new run is recorded as error and the old run stays aborted
+        '502':
+          description: >-
+            Kubernetes refused the new Job; the new run is recorded as error and
+            the old run stays aborted
           content:
             application/json:
               schema:
@@ -397,45 +456,56 @@ paths:
       - $ref: '#/components/parameters/runId'
     get:
       operationId: getRunResults
-      tags: [results]
+      tags:
+        - results
       summary: gets the merged results and goal verdicts of a run, per item and overall
-      description: Empty until the run has been judged, and for a run that ended without results.
+      description: >-
+        Empty until the run has been judged, and for a run that ended without
+        results.
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/runResults'
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
   /runs/{runId}/service-metrics/retry:
     parameters:
       - $ref: '#/components/parameters/runId'
     post:
       operationId: retryServiceMetrics
-      tags: [results]
-      summary: copies the service metrics again for the targets whose Prometheus could not be reached
+      tags:
+        - results
+      summary: >-
+        copies the service metrics again for the targets whose Prometheus could
+        not be reached
       description: >-
-        Asks Prometheus again for each target whose status is unavailable, replaces what was stored for it, and
-        returns the metrics of every target as they are afterwards.
+        Asks Prometheus again for each target whose status is unavailable,
+        replaces what was stored for it, and returns the metrics of every target
+        as they are afterwards.
       responses:
-        200:
-          description: OK; a target that is still unavailable keeps that status with the new message
+        '200':
+          description: >-
+            OK; a target that is still unavailable keeps that status with the
+            new message
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/targetServiceMetrics'
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
-        409:
-          description: The run has not ended, never started, or has no target whose metrics are unavailable
+        '409':
+          description: >-
+            The run has not ended, never started, or has no target whose metrics
+            are unavailable
           content:
             application/json:
               schema:
@@ -445,11 +515,13 @@ paths:
       - $ref: '#/components/parameters/runId'
     get:
       operationId: getRunTimeseries
-      tags: [results]
+      tags:
+        - results
       summary: gets the 5-second time series of a run, per item and overall
       description: >-
-        Paged by points, in item order (the whole run last) and time order. A long run has many points
-        (17,280 per item for 24 hours), so read until offset reaches total; a series can continue on the next page.
+        Paged by points, in item order (the whole run last) and time order. A
+        long run has many points (17,280 per item for 24 hours), so read until
+        offset reaches total; a series can continue on the next page.
       parameters:
         - name: limit
           in: query
@@ -465,44 +537,52 @@ paths:
             minimum: 0
             default: 0
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/runTimeseries'
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
   /runs/{runId}/live:
     parameters:
       - $ref: '#/components/parameters/runId'
     get:
       operationId: getRunLive
-      tags: [results]
-      summary: streams the merged live numbers of a running run, a window every 2 seconds
+      tags:
+        - results
+      summary: >-
+        streams the merged live numbers of a running run, a window every 2
+        seconds
       description: >-
-        Server-sent events. `windows` comes first with every window since the run started (a JSON array of liveWindow,
-        possibly empty). Then `window` carries one liveWindow for the whole run (item null) and one for each item, every
-        2 seconds, merged across pods; `status` (a liveStatus) says that a pod's numbers are unavailable or are back;
-        `end` comes when the run leaves running, and the stream closes. A run that has ended gets `windows` and `end` at once.
-        The numbers are not kept after the run: the results have the exact series. A backend outside the cluster cannot
+        Server-sent events. `windows` comes first with every window since the
+        run started (a JSON array of liveWindow, possibly empty). Then `window`
+        carries one liveWindow for the whole run (item null) and one for each
+        item, every 2 seconds, merged across pods; `status` (a liveStatus) says
+        that a pod's numbers are unavailable or are back; `end` comes when the
+        run leaves running, and the stream closes. A run that has ended gets
+        `windows` and `end` at once. The numbers are not kept after the run: the
+        results have the exact series. A backend outside the cluster cannot
         reach the pods, so it reports every pod as unavailable.
       responses:
-        200:
+        '200':
           description: OK
           content:
             text/event-stream:
               schema:
-                description: the data of a `windows` event (liveWindows), of a `window` event (liveWindow) or of a `status` event (liveStatus)
+                description: >-
+                  the data of a `windows` event (liveWindows), of a `window`
+                  event (liveWindow) or of a `status` event (liveStatus)
                 oneOf:
                   - $ref: '#/components/schemas/liveWindows'
                   - $ref: '#/components/schemas/liveWindow'
                   - $ref: '#/components/schemas/liveStatus'
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
   /runs/{runId}/pods/{pod}/report:
     parameters:
@@ -510,22 +590,24 @@ paths:
       - $ref: '#/components/parameters/pod'
     get:
       operationId: getPodReport
-      tags: [results]
+      tags:
+        - results
       summary: downloads a pod's k6 HTML report
       description: >-
-        Sent gzip-compressed (Content-Encoding gzip) as an attachment, because the page runs inline scripts
-        and must not render on the API's origin. k6 writes no report for runs shorter than about 20 seconds,
-        and reports are deleted after results.reportRetentionDays; the 404 says which applies.
+        Sent gzip-compressed (Content-Encoding gzip) as an attachment, because
+        the page runs inline scripts and must not render on the API's origin. k6
+        writes no report for runs shorter than about 20 seconds, and reports are
+        deleted after results.reportRetentionDays; the 404 says which applies.
       responses:
-        200:
+        '200':
           description: The HTML report
           content:
             text/html:
               schema:
                 type: string
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
   /runs/{runId}/pods/{pod}/artifacts/{kind}:
     parameters:
@@ -536,14 +618,19 @@ paths:
         required: true
         schema:
           type: string
-          enum: [summary, report, samples]
+          enum:
+            - summary
+            - report
+            - samples
     post:
       operationId: uploadArtifact
-      tags: [results]
+      tags:
+        - results
       summary: a pod of the run uploads one of its result files, gzip-compressed
       description: >-
-        summary is the k6 summary JSON, report the HTML report and samples the k6 CSV samples.
-        Only the run's pods can upload, with the token from the run's Secret. Uploading the same file again replaces it.
+        summary is the k6 summary JSON, report the HTML report and samples the
+        k6 CSV samples. Only the run's pods can upload, with the token from the
+        run's Secret. Uploading the same file again replaces it.
       security:
         - uploadToken: []
       requestBody:
@@ -554,15 +641,15 @@ paths:
               type: string
               format: binary
       responses:
-        204:
+        '204':
           description: Stored
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        401:
+        '401':
           $ref: '#/components/responses/unauthorized'
-        409:
+        '409':
           $ref: '#/components/responses/ended'
-        413:
+        '413':
           description: The file is larger than the configured maximum upload
           content:
             application/json:
@@ -590,18 +677,25 @@ paths:
       - name: X-Restless-Truncated
         in: header
         required: false
-        description: the number of lines the pod did not record because it reached its recording cap; sent with its last part
+        description: >-
+          the number of lines the pod did not record because it reached its
+          recording cap; sent with its last part
         schema:
           type: integer
           minimum: 0
     post:
       operationId: uploadRequestsPart
-      tags: [results]
-      summary: a pod of the run uploads one part of its request log, gzip-compressed NDJSON
+      tags:
+        - results
+      summary: >-
+        a pod of the run uploads one part of its request log, gzip-compressed
+        NDJSON
       description: >-
-        Only the run's pods can upload, with the token from the run's Secret. Uploading the same part again replaces it.
-        A 413 means the part is larger than the configured maximum upload, or the stored request logs of all runs would pass
-        results.requestsBudgetMb; the pod then skips its remaining parts and the run's results say the export is incomplete.
+        Only the run's pods can upload, with the token from the run's Secret.
+        Uploading the same part again replaces it. A 413 means the part is
+        larger than the configured maximum upload, or the stored request logs of
+        all runs would pass results.requestsBudgetMb; the pod then skips its
+        remaining parts and the run's results say the export is incomplete.
       security:
         - uploadToken: []
       requestBody:
@@ -612,16 +706,18 @@ paths:
               type: string
               format: binary
       responses:
-        204:
+        '204':
           description: Stored
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        401:
+        '401':
           $ref: '#/components/responses/unauthorized'
-        409:
+        '409':
           $ref: '#/components/responses/ended'
-        413:
-          description: The part is larger than the configured maximum upload, or the request-log storage budget is full
+        '413':
+          description: >-
+            The part is larger than the configured maximum upload, or the
+            request-log storage budget is full
           content:
             application/json:
               schema:
@@ -631,23 +727,26 @@ paths:
       - $ref: '#/components/parameters/runId'
     get:
       operationId: getRunRequests
-      tags: [results]
+      tags:
+        - results
       summary: downloads the requests the run's pods sent, as one gzip file of NDJSON
       description: >-
-        One line per load request, in order of pod and then time within the pod. Sent as stored, gzip-compressed and without
-        Content-Encoding, as an attachment. The 404 says when the run has no request log, which includes runs that ended before
-        this export existed and logs deleted after results.requestsRetentionDays.
+        One line per load request, in order of pod and then time within the pod.
+        Sent as stored, gzip-compressed and without Content-Encoding, as an
+        attachment. The 404 says when the run has no request log, which includes
+        runs that ended before this export existed and logs deleted after
+        results.requestsRetentionDays.
       responses:
-        200:
+        '200':
           description: The gzip file
           content:
             application/gzip:
               schema:
                 type: string
                 format: binary
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        404:
+        '404':
           $ref: '#/components/responses/notFound'
   /runs/{runId}/pods/{pod}/complete:
     parameters:
@@ -655,7 +754,8 @@ paths:
       - $ref: '#/components/parameters/pod'
     post:
       operationId: completePod
-      tags: [results]
+      tags:
+        - results
       summary: a pod of the run reports its k6 exit code after uploading its files
       security:
         - uploadToken: []
@@ -666,7 +766,8 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [exitCode]
+              required:
+                - exitCode
               properties:
                 exitCode:
                   type: integer
@@ -682,13 +783,13 @@ paths:
                   maximum: 2147483647
                   description: the most virtual users the pod's k6 had at once
       responses:
-        204:
+        '204':
           description: Stored
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        401:
+        '401':
           $ref: '#/components/responses/unauthorized'
-        409:
+        '409':
           $ref: '#/components/responses/ended'
   /runs/{runId}/pods/{pod}/setup:
     parameters:
@@ -696,11 +797,13 @@ paths:
       - $ref: '#/components/parameters/pod'
     post:
       operationId: reportSetup
-      tags: [handoff]
+      tags:
+        - handoff
       summary: pod 0 hands the result of the scenario's setup to the run's other pods
       description: >-
-        Either the data setup returned, or the error it threw, which ends the run as error. Only pod 0 posts it, once.
-        The data is kept only while the run is active and must not hold secrets.
+        Either the data setup returned, or the error it threw, which ends the
+        run as error. Only pod 0 posts it, once. The data is kept only while the
+        run is active and must not hold secrets.
       security:
         - uploadToken: []
       requestBody:
@@ -712,26 +815,29 @@ paths:
               additionalProperties: false
               properties:
                 data:
-                  description: any JSON value setup returned; absent when it returned nothing
+                  description: >-
+                    any JSON value setup returned; absent when it returned
+                    nothing
                 error:
                   type: string
                   description: >-
-                    setup's error, kept up to its first 1000 characters; it becomes the run's reason, which everyone
-                    who can read the run sees, so it must not hold secrets
+                    setup's error, kept up to its first 1000 characters; it
+                    becomes the run's reason, which everyone who can read the
+                    run sees, so it must not hold secrets
       responses:
-        204:
+        '204':
           description: Stored
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        401:
+        '401':
           $ref: '#/components/responses/unauthorized'
-        409:
+        '409':
           description: Pod 0 already posted its setup, or the run has ended
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/error'
-        413:
+        '413':
           description: The setup data is larger than 1 MB
           content:
             application/json:
@@ -739,36 +845,40 @@ paths:
                 $ref: '#/components/schemas/error'
     get:
       operationId: getSetup
-      tags: [handoff]
+      tags:
+        - handoff
       summary: a pod gets the data pod 0's setup returned
       security:
         - uploadToken: []
       responses:
-        200:
+        '200':
           description: The setup data
           content:
             application/json:
               schema:
                 type: object
-                required: [data]
+                required:
+                  - data
                 properties:
                   data:
                     description: any JSON value; null when setup returned nothing
-        202:
+        '202':
           description: Pod 0 has not posted its setup yet; ask again
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        401:
+        '401':
           $ref: '#/components/responses/unauthorized'
-        409:
+        '409':
           description: >-
-            Pod 0's setup failed (the body has its error), or the run has ended (the body has a message)
+            Pod 0's setup failed (the body has its error), or the run has ended
+            (the body has a message)
           content:
             application/json:
               schema:
                 oneOf:
                   - type: object
-                    required: [error]
+                    required:
+                      - error
                     properties:
                       error:
                         type: string
@@ -779,34 +889,42 @@ paths:
       - $ref: '#/components/parameters/pod'
     post:
       operationId: reportLoadDone
-      tags: [handoff]
-      summary: a pod reports that its load has ended, so pod 0 can run the scenario's teardown
+      tags:
+        - handoff
+      summary: >-
+        a pod reports that its load has ended, so pod 0 can run the scenario's
+        teardown
       description: Posting it again changes nothing.
       security:
         - uploadToken: []
       responses:
-        204:
+        '204':
           description: Stored
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        401:
+        '401':
           $ref: '#/components/responses/unauthorized'
-        409:
+        '409':
           $ref: '#/components/responses/ended'
     get:
       operationId: getLoadDone
-      tags: [handoff]
-      summary: pod 0 asks which pods have ended their load, and whether a stop of the run was requested
+      tags:
+        - handoff
+      summary: >-
+        pod 0 asks which pods have ended their load, and whether a stop of the
+        run was requested
       security:
         - uploadToken: []
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
               schema:
                 type: object
-                required: [done, stopping]
+                required:
+                  - done
+                  - stopping
                 properties:
                   done:
                     type: array
@@ -816,11 +934,11 @@ paths:
                   stopping:
                     type: boolean
                     description: a stop of the run was requested
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        401:
+        '401':
           $ref: '#/components/responses/unauthorized'
-        409:
+        '409':
           $ref: '#/components/responses/ended'
   /runs/{runId}/pods/{pod}/teardown:
     parameters:
@@ -828,9 +946,12 @@ paths:
       - $ref: '#/components/parameters/pod'
     post:
       operationId: reportTeardown
-      tags: [handoff]
+      tags:
+        - handoff
       summary: pod 0 reports how the scenario's teardown went
-      description: The error is kept up to its first 1000 characters. Posting again replaces the outcome.
+      description: >-
+        The error is kept up to its first 1000 characters. Posting again
+        replaces the outcome.
       security:
         - uploadToken: []
       requestBody:
@@ -840,23 +961,25 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [ok]
+              required:
+                - ok
               properties:
                 ok:
                   type: boolean
                 error:
                   type: string
                   description: >-
-                    teardown's error; it is shown as the run's cleanup message to everyone who can read the run, so it
-                    must not hold secrets
+                    teardown's error; it is shown as the run's cleanup message
+                    to everyone who can read the run, so it must not hold
+                    secrets
       responses:
-        204:
+        '204':
           description: Stored
-        400:
+        '400':
           $ref: '#/components/responses/badRequest'
-        401:
+        '401':
           $ref: '#/components/responses/unauthorized'
-        409:
+        '409':
           $ref: '#/components/responses/ended'
 security:
   - {}
@@ -865,7 +988,9 @@ components:
     uploadToken:
       type: http
       scheme: bearer
-      description: the token from the run's Kubernetes Secret, which only the run's pods receive
+      description: >-
+        the token from the run's Kubernetes Secret, which only the run's pods
+        receive
   parameters:
     environment:
       name: environment
@@ -914,13 +1039,17 @@ components:
           schema:
             $ref: '#/components/schemas/error'
     conflict:
-      description: A target host is in use by another run, or the concurrent-run limit is reached
+      description: >-
+        A target host is in use by another run, or the concurrent-run limit is
+        reached
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/error'
     ended:
-      description: The run has already ended, or is ending and the upload lost the race with its end
+      description: >-
+        The run has already ended, or is ending and the upload lost the race
+        with its end
       content:
         application/json:
           schema:
@@ -928,23 +1057,32 @@ components:
   schemas:
     error:
       type: object
-      required: [message]
+      required:
+        - message
       properties:
         message:
           type: string
     runId:
-      # Same rule as isValidRunId in src/runs/models/runId.ts.
       type: string
       maxLength: 54
-      pattern: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
+      pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
     runState:
       type: string
       description: finished is only on runs that ended before goals were judged
-      enum: [pending, starting, running, collecting, passed, failed, finished, aborted, error]
+      enum:
+        - pending
+        - starting
+        - running
+        - collecting
+        - passed
+        - failed
+        - finished
+        - aborted
+        - error
     resourceName:
       type: string
       maxLength: 63
-      pattern: '^[a-z0-9][a-z0-9-]*$'
+      pattern: ^[a-z0-9][a-z0-9-]*$
     goals:
       type: object
       additionalProperties: false
@@ -968,7 +1106,9 @@ components:
           maximum: 1
     safety:
       type: object
-      required: [errorRate, p99Ms]
+      required:
+        - errorRate
+        - p99Ms
       properties:
         errorRate:
           type: number
@@ -976,7 +1116,11 @@ components:
           type: number
     environment:
       type: object
-      required: [name, isProd, allowedHosts, safety]
+      required:
+        - name
+        - isProd
+        - allowedHosts
+        - safety
       properties:
         name:
           type: string
@@ -988,11 +1132,17 @@ components:
             type: string
         maxRate:
           type: integer
-          description: the highest peak rate a run may send, in requests per second; absent means no limit
+          description: >-
+            the highest peak rate a run may send, in requests per second; absent
+            means no limit
         authSecret:
           type: object
-          description: the Kubernetes Secret pods read the target token from; never the token itself
-          required: [name, key]
+          description: >-
+            the Kubernetes Secret pods read the target token from; never the
+            token itself
+          required:
+            - name
+            - key
           properties:
             name:
               type: string
@@ -1006,7 +1156,11 @@ components:
             type: string
     scenarioRepo:
       type: object
-      required: [name, gitUrl, runner, scenarios]
+      required:
+        - name
+        - gitUrl
+        - runner
+        - scenarios
       properties:
         name:
           type: string
@@ -1021,21 +1175,33 @@ components:
             type: string
     scenario:
       type: object
-      required: [name, service, endpoints, writeEnabled, goals, sampler, sources, repo]
+      required:
+        - name
+        - service
+        - endpoints
+        - writeEnabled
+        - goals
+        - sampler
+        - sources
+        - repo
       properties:
         name:
           type: string
         repo:
           type: string
           nullable: true
-          description: the scenario repo the scenario comes from; null for the scenarios inside the runner image
+          description: >-
+            the scenario repo the scenario comes from; null for the scenarios
+            inside the runner image
         service:
           type: string
         endpoints:
           type: array
           items:
             type: object
-            required: [method, path]
+            required:
+              - method
+              - path
             properties:
               method:
                 type: string
@@ -1052,10 +1218,15 @@ components:
           description: the scenario draws its request values at random and accepts a mix
         sources:
           type: array
-          description: other APIs the scenario reads valid values from; each needs a target URL, and a param of the source can be limited to picked items
+          description: >-
+            other APIs the scenario reads valid values from; each needs a target
+            URL, and a param of the source can be limited to picked items
           items:
             type: object
-            required: [name, api, params]
+            required:
+              - name
+              - api
+              - params
             properties:
               name:
                 type: string
@@ -1069,7 +1240,9 @@ components:
                   type: string
     sourceItem:
       type: object
-      required: [id, label]
+      required:
+        - id
+        - label
       properties:
         id:
           oneOf:
@@ -1079,44 +1252,59 @@ components:
           type: string
     coverageStatus:
       type: string
-      description: outdated when a scenario was generated from another version of the spec; missing when the API or an endpoint has no scenario
-      enum: [ok, outdated, missing]
+      description: >-
+        outdated when a scenario was generated from another version of the spec;
+        missing when the API or an endpoint has no scenario
+      enum:
+        - ok
+        - outdated
+        - missing
     api:
       type: object
       required:
-        [
-          name,
-          environment,
-          source,
-          specHash,
-          lastSeenAt,
-          status,
-          instances,
-          instanceCount,
-          versionCount,
-          goneCount,
-          endpointCount,
-          scenarioCount,
-          missingCount,
-          lastRun,
-        ]
+        - name
+        - environment
+        - source
+        - specHash
+        - lastSeenAt
+        - status
+        - instances
+        - instanceCount
+        - versionCount
+        - goneCount
+        - endpointCount
+        - scenarioCount
+        - missingCount
+        - lastRun
       properties:
         name:
           type: string
-          description: the Services' app.kubernetes.io/name label (else the Service name) plus their spec's info.title, unless the title already starts with the label, set when an instance is first seen and kept while its label stays the same; for a manual API, the name given; a scenario belongs to the API when its manifest's service is this name
+          description: >-
+            the Services' app.kubernetes.io/name label (else the Service name)
+            plus their spec's info.title, unless the title already starts with
+            the label, set when an instance is first seen and kept while its
+            label stays the same; for a manual API, the name given; a scenario
+            belongs to the API when its manifest's service is this name
         environment:
           type: string
         source:
           type: string
-          enum: [scan, manual]
+          enum:
+            - scan
+            - manual
         specHash:
           type: string
           nullable: true
-          description: the newest spec version (the one first seen last) among the current instances, or among all when none is current; the endpoints are built from it
+          description: >-
+            the newest spec version (the one first seen last) among the current
+            instances, or among all when none is current; the endpoints are
+            built from it
         lastSeenAt:
           type: string
           format: date-time
-          description: the newest lastSeenAt of its instances; with no current instance, when it was last seen
+          description: >-
+            the newest lastSeenAt of its instances; with no current instance,
+            when it was last seen
         status:
           $ref: '#/components/schemas/coverageStatus'
         instances:
@@ -1128,10 +1316,14 @@ components:
           description: current instances
         versionCount:
           type: integer
-          description: distinct spec hashes among the current instances; above 1, they run different versions
+          description: >-
+            distinct spec hashes among the current instances; above 1, they run
+            different versions
         goneCount:
           type: integer
-          description: instances whose Service the last scan of their namespace did not find
+          description: >-
+            instances whose Service the last scan of their namespace did not
+            find
         endpointCount:
           type: integer
         scenarioCount:
@@ -1143,7 +1335,11 @@ components:
           type: object
           nullable: true
           description: the newest run in this environment with a scenario of this API
-          required: [id, state, verdict, createdAt]
+          required:
+            - id
+            - state
+            - verdict
+            - createdAt
           properties:
             id:
               $ref: '#/components/schemas/runId'
@@ -1156,11 +1352,22 @@ components:
               format: date-time
     instance:
       type: object
-      required: [name, namespace, service, baseUrl, specUrl, specHash, lastSeenAt, current, differs]
+      required:
+        - name
+        - namespace
+        - service
+        - baseUrl
+        - specUrl
+        - specHash
+        - lastSeenAt
+        - current
+        - differs
       properties:
         name:
           type: string
-          description: <namespace>/<service> for a scanned Service, manual for the instance of an API added by hand
+          description: >-
+            <namespace>/<service> for a scanned Service, manual for the instance
+            of an API added by hand
         namespace:
           type: string
           nullable: true
@@ -1182,7 +1389,10 @@ components:
           description: the last scan that listed its Service, or when it was added
         current:
           type: boolean
-          description: its Service was found by the last successful scan of its namespace, and that namespace is still scanned; a manual instance always is. Only current instances count toward status and the newest version
+          description: >-
+            its Service was found by the last successful scan of its namespace,
+            and that namespace is still scanned; a manual instance always is.
+            Only current instances count toward status and the newest version
         differs:
           type: boolean
           description: its spec version is not the API's newest one
@@ -1190,14 +1400,22 @@ components:
       allOf:
         - $ref: '#/components/schemas/api'
         - type: object
-          required: [endpoints, scenarios]
+          required:
+            - endpoints
+            - scenarios
           properties:
             endpoints:
               type: array
               description: from the newest spec version
               items:
                 type: object
-                required: [method, path, operationId, isWrite, status, scenarios]
+                required:
+                  - method
+                  - path
+                  - operationId
+                  - isWrite
+                  - status
+                  - scenarios
                 properties:
                   method:
                     type: string
@@ -1219,21 +1437,33 @@ components:
               type: array
               items:
                 type: object
-                required: [name, specHash, status]
+                required:
+                  - name
+                  - specHash
+                  - status
                 properties:
                   name:
                     type: string
                   specHash:
                     type: string
                     nullable: true
-                    description: the spec hash the scenario was generated from; null for one not generated from a spec
+                    description: >-
+                      the spec hash the scenario was generated from; null for
+                      one not generated from a spec
                   status:
                     type: string
-                    description: outdated when any current instance runs another spec version
-                    enum: [ok, outdated]
+                    description: >-
+                      outdated when any current instance runs another spec
+                      version
+                    enum:
+                      - ok
+                      - outdated
     instanceSpec:
       type: object
-      required: [instance, specHash, spec]
+      required:
+        - instance
+        - specHash
+        - spec
       properties:
         instance:
           type: string
@@ -1245,32 +1475,46 @@ components:
     apiRequest:
       type: object
       additionalProperties: false
-      required: [name, baseUrl]
+      required:
+        - name
+        - baseUrl
       properties:
         name:
           $ref: '#/components/schemas/resourceName'
         baseUrl:
           type: string
           maxLength: 2048
-          pattern: '^https?://\S+$'
+          pattern: ^https?://\S+$
         specUrl:
           type: string
           maxLength: 2048
-          pattern: '^https?://\S+$'
+          pattern: ^https?://\S+$
         specText:
           type: string
           minLength: 1
-          description: the contents of a spec file, JSON or YAML; at most one of specUrl and specText
+          description: >-
+            the contents of a spec file, JSON or YAML; at most one of specUrl
+            and specText
     scanResult:
       type: object
-      required: [apis, errors, servicesWithoutSpec]
+      required:
+        - apis
+        - errors
+        - servicesWithoutSpec
       properties:
         apis:
           type: array
-          description: one per instance, by API then instance name; a Service becomes an instance only once its spec loads, named from its app name label (or Service name) and the spec's info.title
+          description: >-
+            one per instance, by API then instance name; a Service becomes an
+            instance only once its spec loads, named from its app name label (or
+            Service name) and the spec's info.title
           items:
             type: object
-            required: [api, instance, result, reason]
+            required:
+              - api
+              - instance
+              - result
+              - reason
             properties:
               api:
                 type: string
@@ -1278,30 +1522,49 @@ components:
                 type: string
               result:
                 type: string
-                description: noSpec when an instance seen before, or a spec URL added by hand, gave no valid spec this time; skipped when an API added by hand has the name or a stored spec URL is no longer on the allowed hosts; error when the instance could not be saved
-                enum: [new, changed, unchanged, noSpec, skipped, error]
+                description: >-
+                  noSpec when an instance seen before, or a spec URL added by
+                  hand, gave no valid spec this time; skipped when an API added
+                  by hand has the name or a stored spec URL is no longer on the
+                  allowed hosts; error when the instance could not be saved
+                enum:
+                  - new
+                  - changed
+                  - unchanged
+                  - noSpec
+                  - skipped
+                  - error
               reason:
                 type: string
                 nullable: true
         errors:
           type: array
-          description: namespaces that could not be listed, with the Kubernetes message, and APIs whose endpoints could not be rebuilt
+          description: >-
+            namespaces that could not be listed, with the Kubernetes message,
+            and APIs whose endpoints could not be rebuilt
           items:
             type: string
         servicesWithoutSpec:
           type: integer
           minimum: 0
-          description: Services never stored before that gave no valid spec, so no API was made for them
+          description: >-
+            Services never stored before that gave no valid spec, so no API was
+            made for them
     profile:
       type: object
-      required: [name]
+      required:
+        - name
       properties:
         name:
           type: string
     runItem:
       type: object
       additionalProperties: false
-      required: [scenario, profile, rate, durationSec]
+      required:
+        - scenario
+        - profile
+        - rate
+        - durationSec
       properties:
         scenario:
           $ref: '#/components/schemas/resourceName'
@@ -1321,7 +1584,9 @@ components:
           $ref: '#/components/schemas/mix'
         values:
           type: object
-          description: for a param of a source, the ids of the items to draw from; a param left out draws from any item
+          description: >-
+            for a param of a source, the ids of the items to draw from; a param
+            left out draws from any item
           additionalProperties:
             type: array
             minItems: 1
@@ -1332,7 +1597,9 @@ components:
     mix:
       type: object
       additionalProperties: false
-      description: whole percentages of valid, explore and miss requests; a field left out takes a share of what the others leave, in the ratio 70:20:10
+      description: >-
+        whole percentages of valid, explore and miss requests; a field left out
+        takes a share of what the others leave, in the ratio 70:20:10
       properties:
         valid:
           type: integer
@@ -1349,7 +1616,11 @@ components:
     runRequest:
       type: object
       additionalProperties: false
-      required: [environment, items, targets, startedBy]
+      required:
+        - environment
+        - items
+        - targets
+        - startedBy
       properties:
         environment:
           $ref: '#/components/schemas/resourceName'
@@ -1368,11 +1639,11 @@ components:
           additionalProperties:
             type: string
             maxLength: 2048
-            pattern: '^https?://\S+$'
+            pattern: ^https?://\S+$
         startedBy:
           type: string
           maxLength: 100
-          pattern: '\S'
+          pattern: \S
         confirmEnvironment:
           allOf:
             - $ref: '#/components/schemas/resourceName'
@@ -1380,32 +1651,30 @@ components:
     run:
       type: object
       required:
-        [
-          id,
-          environment,
-          state,
-          startedBy,
-          image,
-          pods,
-          peakRate,
-          targets,
-          safety,
-          reason,
-          exitCodes,
-          oomKilledPods,
-          podResults,
-          verdict,
-          incomplete,
-          collectingAt,
-          restartedFrom,
-          stopRequestedAt,
-          breakpointStoppedAt,
-          createdAt,
-          startedAt,
-          endedAt,
-          items,
-          cleanup,
-        ]
+        - id
+        - environment
+        - state
+        - startedBy
+        - image
+        - pods
+        - peakRate
+        - targets
+        - safety
+        - reason
+        - exitCodes
+        - oomKilledPods
+        - podResults
+        - verdict
+        - incomplete
+        - collectingAt
+        - restartedFrom
+        - stopRequestedAt
+        - breakpointStoppedAt
+        - createdAt
+        - startedAt
+        - endedAt
+        - items
+        - cleanup
       properties:
         id:
           $ref: '#/components/schemas/runId'
@@ -1441,7 +1710,9 @@ components:
             nullable: true
         oomKilledPods:
           type: array
-          description: the pods whose container the kernel killed for going over its memory limit
+          description: >-
+            the pods whose container the kernel killed for going over its memory
+            limit
           items:
             type: integer
         podResults:
@@ -1453,12 +1724,16 @@ components:
           $ref: '#/components/schemas/verdict'
         incomplete:
           type: boolean
-          description: some pods' results were missing, so the verdict covers only the pods that uploaded
+          description: >-
+            some pods' results were missing, so the verdict covers only the pods
+            that uploaded
         collectingAt:
           type: string
           format: date-time
           nullable: true
-          description: when the pods had all ended and the run began waiting for their uploads
+          description: >-
+            when the pods had all ended and the run began waiting for their
+            uploads
         restartedFrom:
           type: string
           nullable: true
@@ -1470,7 +1745,10 @@ components:
           type: string
           format: date-time
           nullable: true
-          description: when the backend stopped the run because its merged live numbers broke a breakpoint item's goals (multi-pod runs); reason says which goal
+          description: >-
+            when the backend stopped the run because its merged live numbers
+            broke a breakpoint item's goals (multi-pod runs); reason says which
+            goal
         createdAt:
           type: string
           format: date-time
@@ -1493,10 +1771,17 @@ components:
       format: int64
       minimum: 0
       maximum: 9007199254740991
-      description: a byte count; the upper bound is the largest integer a JSON number holds exactly
+      description: >-
+        a byte count; the upper bound is the largest integer a JSON number holds
+        exactly
     podResult:
       type: object
-      required: [pod, exitCode, memoryPeakBytes, memoryLimitBytes, vusMax]
+      required:
+        - pod
+        - exitCode
+        - memoryPeakBytes
+        - memoryLimitBytes
+        - vusMax
       properties:
         pod:
           type: integer
@@ -1508,23 +1793,30 @@ components:
           minimum: 0
           maximum: 9007199254740991
           nullable: true
-          description: the highest memory the pod's container used; null when the pod could not read it
+          description: >-
+            the highest memory the pod's container used; null when the pod could
+            not read it
         memoryLimitBytes:
           type: integer
           format: int64
           minimum: 0
           maximum: 9007199254740991
           nullable: true
-          description: the container's memory limit; null when it has none or the pod could not read it
+          description: >-
+            the container's memory limit; null when it has none or the pod could
+            not read it
         vusMax:
           type: integer
           minimum: 0
           nullable: true
-          description: the most virtual users the pod's k6 had at once; null when the pod's summary was unreadable
+          description: >-
+            the most virtual users the pod's k6 had at once; null when the pod's
+            summary was unreadable
     restartRequest:
       type: object
       additionalProperties: false
-      required: [rates]
+      required:
+        - rates
       properties:
         rates:
           type: array
@@ -1542,43 +1834,56 @@ components:
     verdict:
       type: string
       nullable: true
-      description: whether the merged results met every goal; null until judged, when the run was given up, or without results
-      enum: [passed, failed]
+      description: >-
+        whether the merged results met every goal; null until judged, when the
+        run was given up, or without results
+      enum:
+        - passed
+        - failed
     goalVerdict:
       type: object
-      required: [goal, target, actual, ok]
+      required:
+        - goal
+        - target
+        - actual
+        - ok
       properties:
         goal:
           type: string
-          enum: [p95Ms, p99Ms, errorRate, minRate, checkRate]
+          enum:
+            - p95Ms
+            - p99Ms
+            - errorRate
+            - minRate
+            - checkRate
         target:
           type: number
         actual:
           type: number
           nullable: true
-          description: null when there were no samples to judge, which passes like a k6 threshold
+          description: >-
+            null when there were no samples to judge, which passes like a k6
+            threshold
         ok:
           type: boolean
     result:
       type: object
       required:
-        [
-          item,
-          requests,
-          errors,
-          errorRate,
-          achievedRate,
-          p50Ms,
-          p90Ms,
-          p95Ms,
-          p99Ms,
-          maxMs,
-          checksRate,
-          droppedIterations,
-          breakpointRate,
-          peakRate,
-          goals,
-        ]
+        - item
+        - requests
+        - errors
+        - errorRate
+        - achievedRate
+        - p50Ms
+        - p90Ms
+        - p95Ms
+        - p99Ms
+        - maxMs
+        - checksRate
+        - droppedIterations
+        - breakpointRate
+        - peakRate
+        - goals
       properties:
         item:
           type: integer
@@ -1594,7 +1899,9 @@ components:
         achievedRate:
           type: number
           nullable: true
-          description: requests per second over the item's own active window, from its first to its last request
+          description: >-
+            requests per second over the item's own active window, from its
+            first to its last request
         p50Ms:
           type: number
           nullable: true
@@ -1615,30 +1922,47 @@ components:
           nullable: true
         droppedIterations:
           type: integer
-          description: iterations k6 could not start; above 0 all VUs were busy, usually waiting on slow responses
+          description: >-
+            iterations k6 could not start; above 0 all VUs were busy, usually
+            waiting on slow responses
         breakpointRate:
           type: number
           nullable: true
-          description: for a breakpoint item, the rate of the first 5-second bucket that broke a goal
+          description: >-
+            for a breakpoint item, the rate of the first 5-second bucket that
+            broke a goal
         peakRate:
           type: number
           nullable: true
-          description: requests per second of the busiest 5-second bucket; null when the run has no time series
+          description: >-
+            requests per second of the busiest 5-second bucket; null when the
+            run has no time series
         goals:
           type: array
           items:
             $ref: '#/components/schemas/goalVerdict'
     samplerResult:
       type: object
-      required: [item, discovery, requested, achieved, counts]
+      required:
+        - item
+        - discovery
+        - requested
+        - achieved
+        - counts
       properties:
         item:
           type: integer
           description: the item's position in the run
         discovery:
           type: object
-          required: [probes, valid, misses, errors]
-          description: the probe requests sent before the load started; the same on every pod
+          required:
+            - probes
+            - valid
+            - misses
+            - errors
+          description: >-
+            the probe requests sent before the load started; the same on every
+            pod
           properties:
             probes:
               type: integer
@@ -1650,10 +1974,14 @@ components:
               type: integer
             sourceItems:
               type: object
-              description: for each source, the items it gave and how many were dropped for a missing field or a bad footprint
+              description: >-
+                for each source, the items it gave and how many were dropped for
+                a missing field or a bad footprint
               additionalProperties:
                 type: object
-                required: [items, dropped]
+                required:
+                  - items
+                  - dropped
                 properties:
                   items:
                     type: integer
@@ -1667,7 +1995,10 @@ components:
           $ref: '#/components/schemas/mixCounts'
     mixPercent:
       type: object
-      required: [valid, explore, miss]
+      required:
+        - valid
+        - explore
+        - miss
       properties:
         valid:
           type: number
@@ -1677,7 +2008,10 @@ components:
           type: number
     mixCounts:
       type: object
-      required: [valid, explore, miss]
+      required:
+        - valid
+        - explore
+        - miss
       properties:
         valid:
           type: integer
@@ -1687,23 +2021,37 @@ components:
           type: integer
     cleanup:
       type: object
-      required: [status, message]
+      required:
+        - status
+        - message
       description: >-
-        How the scenarios' teardown went: ok or failed as pod 0 reported it; unconfirmed when the run ended with a
-        write-enabled scenario and no outcome was reported; otherwise none, which also covers a run whose scenarios
-        are no longer in the scenarios directory, so whether they write is unknown. Data a write run leaves carries
-        the run's id.
+        How the scenarios' teardown went: ok or failed as pod 0 reported it;
+        unconfirmed when the run ended with a write-enabled scenario and no
+        outcome was reported; otherwise none, which also covers a run whose
+        scenarios are no longer in the scenarios directory, so whether they
+        write is unknown. Data a write run leaves carries the run's id.
       properties:
         status:
           type: string
-          enum: [ok, failed, unconfirmed, none]
+          enum:
+            - ok
+            - failed
+            - unconfirmed
+            - none
         message:
           type: string
           nullable: true
           description: the teardown error, for failed
     runResults:
       type: object
-      required: [verdict, incomplete, cleanup, results, samplers, serviceMetrics, requests]
+      required:
+        - verdict
+        - incomplete
+        - cleanup
+        - results
+        - samplers
+        - serviceMetrics
+        - requests
       properties:
         verdict:
           $ref: '#/components/schemas/verdict'
@@ -1713,21 +2061,34 @@ components:
           $ref: '#/components/schemas/cleanup'
         samplers:
           type: array
-          description: for each item whose scenario draws random values, the mix of requests sent and what discovery found, merged over the pods
+          description: >-
+            for each item whose scenario draws random values, the mix of
+            requests sent and what discovery found, merged over the pods
           items:
             $ref: '#/components/schemas/samplerResult'
         results:
           type: array
-          description: one per item in item order, then the whole run (item null); empty until the run has been judged
+          description: >-
+            one per item in item order, then the whole run (item null); empty
+            until the run has been judged
           items:
             $ref: '#/components/schemas/result'
         requests:
           type: object
           nullable: true
           description: >-
-            What the request export holds; null when no part is stored: every run from before the export, a run whose logs have
-            been deleted, and a run whose parts were all refused.
-          required: [lines, bytes, pods, missingPods, refused, skippedLines, truncatedPods, complete]
+            What the request export holds; null when no part is stored: every
+            run from before the export, a run whose logs have been deleted, and
+            a run whose parts were all refused.
+          required:
+            - lines
+            - bytes
+            - pods
+            - missingPods
+            - refused
+            - skippedLines
+            - truncatedPods
+            - complete
           properties:
             lines:
               type: integer
@@ -1742,7 +2103,9 @@ components:
                 type: integer
             missingPods:
               type: array
-              description: pods that reported an exit code or uploaded a summary but have no first part
+              description: >-
+                pods that reported an exit code or uploaded a summary but have
+                no first part
               items:
                 type: integer
             refused:
@@ -1750,7 +2113,9 @@ components:
               description: parts refused because the storage budget was full
             skippedLines:
               type: integer
-              description: requests the pods did not record because they reached the recording cap
+              description: >-
+                requests the pods did not record because they reached the
+                recording cap
             truncatedPods:
               type: array
               description: pods that skipped requests
@@ -1761,24 +2126,45 @@ components:
               description: no pod is missing or truncated and no part was refused
         serviceMetrics:
           type: array
-          description: one per target once the run has ended, copied from the environment's Prometheus; empty for a run that never started or is still running
+          description: >-
+            one per target once the run has ended, copied from the environment's
+            Prometheus; empty for a run that never started or is still running
           items:
             $ref: '#/components/schemas/targetServiceMetrics'
     targetServiceMetrics:
       type: object
-      required: [target, status, message, copiedAt, restarts, series, pods]
+      required:
+        - target
+        - status
+        - message
+        - copiedAt
+        - restarts
+        - series
+        - pods
       properties:
         target:
           type: string
           description: the target name of the run
         status:
           type: string
-          enum: [ok, partial, notReported, notScanned, notConfigured, unavailable, pending, notCopied]
+          enum:
+            - ok
+            - partial
+            - notReported
+            - notScanned
+            - notConfigured
+            - unavailable
+            - pending
+            - notCopied
           description: >-
-            ok: every series was copied, except that restarts may be missing (restarts is then null). partial: some other series were not reported. notReported: the Service's pods
-            published no metrics. notScanned: the target is not a Service found by a scan. notConfigured: the
-            environment has no Prometheus URL. unavailable: Prometheus could not be asked, so it can be retried.
-            pending: not copied yet. notCopied: the run ended before the copy window, so no copy was made.
+            ok: every series was copied, except that restarts may be missing
+            (restarts is then null). partial: some other series were not
+            reported. notReported: the Service's pods published no metrics.
+            notScanned: the target is not a Service found by a scan.
+            notConfigured: the environment has no Prometheus URL. unavailable:
+            Prometheus could not be asked, so it can be retried. pending: not
+            copied yet. notCopied: the run ended before the copy window, so no
+            copy was made.
         message:
           type: string
           nullable: true
@@ -1790,19 +2176,32 @@ components:
         restarts:
           type: number
           nullable: true
-          description: container restarts of the pods that published metrics during the run window
+          description: >-
+            container restarts of the pods that published metrics during the run
+            window
         series:
           type: array
           items:
             type: object
-            required: [name, unit, points]
+            required:
+              - name
+              - unit
+              - points
             properties:
               name:
                 type: string
-                enum: [cpu, memory, cpuLimit, memoryLimit, p95Ms, rate, errors5xx]
+                enum:
+                  - cpu
+                  - memory
+                  - cpuLimit
+                  - memoryLimit
+                  - p95Ms
+                  - rate
+                  - errors5xx
                 description: >-
-                  cpu and memory are the average over the service's pods of each pod's usage; cpuLimit and memoryLimit are the average
-                  of the pods' limits, and are absent when the pods have none
+                  cpu and memory are the average over the service's pods of each
+                  pod's usage; cpuLimit and memoryLimit are the average of the
+                  pods' limits, and are absent when the pods have none
               unit:
                 type: string
                 description: cores, bytes, ms or req/s
@@ -1817,10 +2216,14 @@ components:
                     type: number
         pods:
           type: array
-          description: each pod's own cpu, memory and limits over the window, empty when none were copied
+          description: >-
+            each pod's own cpu, memory and limits over the window, empty when
+            none were copied
           items:
             type: object
-            required: [pod, series]
+            required:
+              - pod
+              - series
             properties:
               pod:
                 type: string
@@ -1828,11 +2231,18 @@ components:
                 type: array
                 items:
                   type: object
-                  required: [name, unit, points]
+                  required:
+                    - name
+                    - unit
+                    - points
                   properties:
                     name:
                       type: string
-                      enum: [cpu, memory, cpuLimit, memoryLimit]
+                      enum:
+                        - cpu
+                        - memory
+                        - cpuLimit
+                        - memoryLimit
                     unit:
                       type: string
                       description: cores or bytes
@@ -1847,7 +2257,16 @@ components:
                           type: number
     liveWindow:
       type: object
-      required: [at, item, requests, failed, rate, p95Ms, p99Ms, checksRate, pods]
+      required:
+        - at
+        - item
+        - requests
+        - failed
+        - rate
+        - p95Ms
+        - p99Ms
+        - checksRate
+        - pods
       properties:
         at:
           type: integer
@@ -1873,18 +2292,24 @@ components:
         checksRate:
           type: number
           nullable: true
-          description: the share of checks that passed, weighed by requests; null when nothing was checked
+          description: >-
+            the share of checks that passed, weighed by requests; null when
+            nothing was checked
         pods:
           type: integer
           description: how many pods the window sums
     liveWindows:
       type: array
-      description: every window since the run started, in time order, the whole run and then each item for one time
+      description: >-
+        every window since the run started, in time order, the whole run and
+        then each item for one time
       items:
         $ref: '#/components/schemas/liveWindow'
     liveStatus:
       type: object
-      required: [pod, message]
+      required:
+        - pod
+        - message
       properties:
         pod:
           type: integer
@@ -1894,7 +2319,10 @@ components:
           description: why this pod's numbers are unavailable; null when they are back
     runTimeseries:
       type: object
-      required: [bucketSec, total, series]
+      required:
+        - bucketSec
+        - total
+        - series
       properties:
         bucketSec:
           type: integer
@@ -1905,7 +2333,9 @@ components:
           type: array
           items:
             type: object
-            required: [item, points]
+            required:
+              - item
+              - points
             properties:
               item:
                 type: integer
@@ -1915,7 +2345,11 @@ components:
                 type: array
                 items:
                   type: object
-                  required: [t, rate, errors, p95Ms]
+                  required:
+                    - t
+                    - rate
+                    - errors
+                    - p95Ms
                   properties:
                     t:
                       type: string
@@ -1930,7 +2364,9 @@ components:
                       nullable: true
     runList:
       type: object
-      required: [items, total]
+      required:
+        - items
+        - total
       properties:
         items:
           type: array
