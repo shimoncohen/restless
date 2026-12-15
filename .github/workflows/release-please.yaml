@@ -11,30 +11,8 @@ permissions:
 jobs:
   release-please:
     runs-on: ubuntu-latest
-    outputs:
-      app: ${{ steps.release.outputs.release_created == 'true' && steps.release.outputs.tag_name || '' }}
-      scenarios: ${{ steps.release.outputs['scenarios--release_created'] == 'true' && steps.release.outputs['scenarios--tag_name'] || '' }}
     steps:
-      - id: release
-        uses: googleapis/release-please-action@v5.0.0
-
-  # Tags created with GITHUB_TOKEN start no workflows, so the release builds are called from here.
-  build-app:
-    needs: release-please
-    if: needs.release-please.outputs.app != ''
-    permissions:
-      contents: read
-      packages: write
-    uses: ./.github/workflows/build-and-push.yaml
-    with:
-      tag: ${{ needs.release-please.outputs.app }}
-
-  build-scenarios:
-    needs: release-please
-    if: needs.release-please.outputs.scenarios != ''
-    permissions:
-      contents: read
-      packages: write
-    uses: ./.github/workflows/build-and-push.yaml
-    with:
-      tag: ${{ needs.release-please.outputs.scenarios }}
+      # A PAT: tags made with GITHUB_TOKEN don't start build-and-push, and its PRs' CI waits for approval.
+      - uses: googleapis/release-please-action@v5.0.0
+        with:
+          token: ${{ secrets.GH_PAT }}
