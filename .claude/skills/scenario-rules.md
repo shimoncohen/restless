@@ -16,7 +16,7 @@ The helper scripts in `scripts/skills/` talk to the platform's backend:
 - `RESTLESS_BACKEND_URL` is the backend (default `http://localhost:8080`), and `RESTLESS_ENV` the environment
   (default `dev`). Pass `--backend` and `--env` only when the user named them.
 - On a developer machine the backend runs against the local kind cluster, in the environment `local`
-  (see the README, "Backend on a local kind cluster").
+  (see `docs/backend.md`, "Backend on a local kind cluster").
 
 ## Which repo the scenarios go in
 
@@ -44,7 +44,7 @@ so none of the `<repo>` rules apply to them.
 ## What you may write
 
 - Only files under `<repo>/scenarios/`. `add-load-profile` may also write its own test,
-  `tests/profiles/<name>.test.js`, and its row in the README's profile table. `generate-scenarios`
+  `tests/profiles/<name>.test.js`, and its row in the profile table of `docs/scenarios.md`. `generate-scenarios`
   and `update-stale-scenarios` may also write a scenario's sampler and source tests,
   `tests/<scenario>-sampler.test.js`, the answers those tests read, `tests/fixtures/<api>-<request>.json`,
   and the request each answer came from, `tests/fixtures/<api>-<request>.request.json`.
