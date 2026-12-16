@@ -50,3 +50,7 @@ it: on GHCR, make the package visible to the cluster (public, or with a pull sec
       kubernetes:
         scenarioImages:
           - <registry>/<repo>:<tag>
+
+After each deploy, start a short smoke run of every scenario in the image: the `smoke` profile, a low rate, about
+30 seconds each. This repo's tests use made-up hosts that need no token, so a target or source that needs a token,
+or that the cluster can't reach, only fails on the cluster.
