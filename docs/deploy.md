@@ -110,3 +110,5 @@ a backup exists before an upgrade that adds migrations (`app/backend/src/db/pris
 
 Scenario repos reach a deployment as images listed in `appConfig.kubernetes.scenarioImages`. How they are built and
 loaded is in [scenario-repos.md](scenario-repos.md#scenario-images).
+After each deploy, start a short smoke run of every scenario: unit tests use made-up hosts, so a target or source
+that needs a token, or that the cluster can't reach, only fails on the cluster.
