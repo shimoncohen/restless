@@ -25,6 +25,7 @@ expect() {
 }
 
 expect examples/httpbin-pass.json 0 'process.exit(m.http_reqs.values.count > 0 ? 0 : 1)'
+expect examples/httpbin-flow.json 0 'const n=m.http_reqs.values.count;process.exit(n>=180&&n<=220&&m.iterations.values.count*2===n&&m.checks.values.rate===1?0:1)'
 expect examples/httpbin-fail.json 99 'process.exit(m["http_reqs{scenario:item0}"].thresholds["rate>=1000"].ok === false ? 0 : 1)'
 
 sh scripts/test-entrypoint.sh || exit 1

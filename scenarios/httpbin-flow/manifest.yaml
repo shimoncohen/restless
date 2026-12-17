@@ -1,0 +1,14 @@
+name: httpbin-flow
+service: go-httpbin
+source: manual
+expectedLatencyMs: 50
+flowSteps: 2
+endpoints:
+  - method: GET
+    path: /uuid
+  - method: GET
+    path: /anything/{id}
+goals:
+  p95Ms: 200
+  errorRate: 0.01
+  checkRate: 0.99

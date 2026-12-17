@@ -7,6 +7,7 @@ live in scenario repos; see [Your first scenario repo](../README.md#your-first-s
 ## Contents
 
 - [Writing a scenario](#writing-a-scenario)
+  - [Flows from browser recordings](#flows-from-browser-recordings)
   - [Random values, samplers and the request mix](#random-values-samplers-and-the-request-mix)
   - [Values from another service](#values-from-another-service)
 - [Run configs](#run-configs)
@@ -41,9 +42,28 @@ from a checkout of this repo, after `npm ci`; `<repo>` is the path of the scenar
    In this repo's own `scenarios/`, run `npm run scenarios:registry` and then `npm run scenarios:verify` instead.
 
 Generated code in `requests.js` sits between `// restless:begin <key>` and `// restless:end <key>` marker
-comments, one section per endpoint (`GET /pets/{petId}`) or a name (`mix`). `update-stale-scenarios`
+comments, one section per endpoint (`GET /pets/{petId}`) or a name (`mix`, `flow`). `update-stale-scenarios`
 rewrites only those sections, so edits outside them are kept. The verify command checks that the
 markers pair up and that each endpoint section is in the manifest's `endpoints`.
+
+### Flows from browser recordings
+
+A flow replays calls in a fixed order, passing values from one answer to the next request: create an order, then
+fetch it by the id the first answer returned. Its `requests.js` has a `flow` section holding `iterate`, which calls the
+endpoint sections in order, and its manifest sets `flowSteps` to the number of requests one flow sends. The verify
+command fails a flow section without `flowSteps`, `flowSteps` without a flow section, and `flowSteps` with a `sampler`.
+
+A run's rate stays in requests per second for a flow too: the run spreads each flow over `flowSteps` seconds, so a
+3-step flow at rate 6 starts 2 flows a second, and the environment's rate limit and the pod count work as for any
+scenario. At a low rate the requests of one flow go out together rather than evenly.
+
+`/generate-scenarios` writes a flow from a HAR recording. Record against a test environment, in Chrome's DevTools
+(Network tab, Export HAR, which leaves out cookies and the `Authorization` header) or with
+[k6 Studio](https://github.com/grafana/k6-studio). `node scripts/skills/har.mjs --flow <file> <base URL>` lists the
+recorded calls in order and links each value a call reuses to the answer it came from, without printing the reused
+value;
+the skill asks you to confirm each link. A flow that writes is a write scenario (`writeEnabled`, `teardown`), even
+when some of its steps read. Don't commit the HAR file.
 
 ### Random values, samplers and the request mix
 
@@ -167,8 +187,8 @@ no requests, and fails a `minRate` goal on an item with one request, as no rate 
   `app/backend/src/scenarios`. It uses Docker (`DOCKER_BIN` names another docker binary) unless
   `K6_BIN` points to a local k6, and reports a missing docker or k6 once. CI runs it on every PR, in
   the `backend` job after the build.
-- `npm run test:e2e`: runs the passing and failing examples through Compose and checks the exit
-  codes, the result files and the goal verdicts.
+- `npm run test:e2e`: runs the passing, failing and flow examples through Compose and checks the
+  exit codes, the result files, the goal verdicts and that a flow's rate counts requests.
 - `npx vitest run tests/helm` (part of `npm test`): renders the chart with each file in `helm/ci` and
   checks its invariants (one replica, init container order, the RBAC rules, Route or Ingress, labels)
   and that the rendered config passes the backend's own validation. It needs helm and the backend
