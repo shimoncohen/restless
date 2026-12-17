@@ -10,13 +10,11 @@ const PREFIX = 'restless-stage-';
 const STALE_MS = 3600 * 1000;
 
 // Docker may not see the system temp dir (snap), so with k6 run through docker the staged tree lives in this repo.
+// RESTLESS_STAGE_DIR overrides it; tests give each file its own, since they list what is staged.
 // Dirs left by a killed run are swept here, since nothing else removes them.
 export function stageBase() {
-  let base = tmpdir();
-  if (!process.env.K6_BIN) {
-    base = join(SCENARIOS_ROOT, '..', '.stage');
-    mkdirSync(base, { recursive: true });
-  }
+  const base = process.env.RESTLESS_STAGE_DIR ?? (process.env.K6_BIN ? tmpdir() : join(SCENARIOS_ROOT, '..', '.stage'));
+  mkdirSync(base, { recursive: true });
   for (const name of readdirSync(base).filter((f) => f.startsWith(PREFIX))) {
     const path = join(base, name);
     if (Date.now() - statSync(path).mtimeMs > STALE_MS) rmSync(path, { recursive: true, force: true });
