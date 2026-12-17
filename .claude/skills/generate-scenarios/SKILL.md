@@ -38,9 +38,13 @@ checks from the rules.
 - Without a spec (`specHash` is null, for example GeoServer or MapProxy added by base URL): ask the
   user for cURL commands or a HAR file. For a HAR file, `node scripts/skills/har.mjs <file> <baseUrl>`
   lists methods, paths with id-like segments masked as `{id}`, query parameter names, status and
-  body shape (value types only). It never reads headers or cookies and prints no body or query
-  value. From cURL commands, drop every header and cookie. Keep what "Values from recordings"
+  body shape (value types only). It never reads headers or cookies, prints no body value, and
+  prints a query value only when the rules' "Values from recordings" allows. From cURL commands, drop
+  every header and cookie. Keep what "Values from recordings"
   in the rules allows. Set `source` to `har` or `curl`, and leave out `specHash` and the snapshot.
+- A browser recording of a flow (a page that creates something, then reads it), with or without a spec: follow
+  "Flows from recordings" in the rules. Ask the user to record against a test environment, with Chrome's
+  DevTools (Network tab, Export HAR, which leaves out cookies and the `Authorization` header) or k6 Studio.
 
 ## 3. Write the scenarios
 
@@ -53,8 +57,8 @@ checks from the rules.
   from it (an API key header or query parameter, or `Authorization` for bearer tokens). Never a value.
 - For a HAR, cURL or base-URL-only API, ask whether it needs auth and which Secret holds the token,
   then set `auth` as above.
-- `requests.js`: the layout in the rules, one marked section per endpoint plus `mix`, and `teardown`
-  in the write scenario. Build values from the spec's constraints with the helper, and write a
+- `requests.js`: the layout in the rules, one marked section per endpoint plus `mix` (or `flow` for a
+  flow), and `teardown` in the write scenario. Build values from the spec's constraints with the helper, and write a
   `sampler` when valid values depend on the target's data (see the rules). When they live in another
   service, ask the user which cataloged API holds them and what its list request returns, then
   declare a `sources` entry as the rules say. Ask only for limits the spec lacks and discovery cannot find.

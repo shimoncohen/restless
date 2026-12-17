@@ -133,6 +133,36 @@ describe('checkScenarioFiles', () => {
     expect(checkScenarioFiles('orders', m, read({ 'requests.js': `${requests}export const sampler = {};\n` }))).toEqual([]);
   });
 
+  describe('flows', () => {
+    const m = { ...valid, source: 'har', specHash: undefined, flowSteps: 3 };
+    const flow = '// restless:begin flow\nexport function iterate() {}\n// restless:end flow\n';
+
+    it('accepts a flow section with flowSteps', () => {
+      expect(checkScenarioFiles('orders', m, read({ 'requests.js': flow }))).toEqual([]);
+    });
+
+    it('rejects flowSteps without a flow section, and a flow section without flowSteps', () => {
+      expect(checkScenarioFiles('orders', m, read({ 'requests.js': requests }))).toEqual([
+        expect.stringMatching(/^orders\/requests\.js: manifest\.yaml sets flowSteps but requests\.js has no flow section/),
+      ]);
+      expect(checkScenarioFiles('orders', { ...m, flowSteps: undefined }, read({ 'requests.js': flow }))).toEqual([
+        expect.stringMatching(/^orders\/requests\.js: line 1: a flow section needs flowSteps in manifest\.yaml/),
+      ]);
+    });
+
+    it('rejects flowSteps in a scenario with a sampler', () => {
+      expect(checkScenarioFiles('orders', m, read({ 'requests.js': `${flow}export const sampler = {};\n` }))).toEqual([
+        expect.stringMatching(/^orders\/requests\.js: flowSteps cannot be used with `export const sampler`/),
+      ]);
+    });
+
+    it('accepts flowSteps only as a whole number of at least 2', () => {
+      const ok = { ...valid, flowSteps: 2 };
+      expect(checkManifest('orders', ok, files)).toEqual([]);
+      for (const flowSteps of [1, 2.5, '3']) expect(checkManifest('orders', { ...valid, flowSteps }, files)).not.toEqual([]);
+    });
+  });
+
   describe('source params', () => {
     const sampler = `${requests}export const sampler = {};\n`;
     const m = (params, fields = { footprint: 'fp' }) => ({

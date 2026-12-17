@@ -164,6 +164,9 @@ export function buildOptions(run, registry, { goals = true, startGraceSec } = {}
     const { manifest } = registry[item.scenario];
     const latencyMs = manifest.expectedLatencyMs ?? DEFAULT_LATENCY_MS;
     scenarios[key] = { ...profiles[item.profile]({ rate: item.rate, durationSec: item.durationSec, latencyMs }), exec: 'iterate', tags: LOAD_TAG };
+    // One iteration of a flow sends flowSteps requests, so stretching k6's rate window by the same factor keeps the
+    // rate, the safety cap and pod sizing in requests per second.
+    if (manifest.flowSteps) scenarios[key].timeUnit = `${manifest.flowSteps}s`;
 
     if (!goals) return;
     const abortOnFail = item.profile === 'breakpoint';

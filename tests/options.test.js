@@ -33,6 +33,20 @@ describe('buildOptions', () => {
     expect(o.scenarios.item0).toMatchObject({ executor: 'ramping-arrival-rate', exec: 'iterate', preAllocatedVUs: 3 });
   });
 
+  it('spreads each flow over as many seconds as it has steps, so the rate stays in requests per second', () => {
+    const flows = { ...registry, flow: { module: { iterate() {} }, manifest: { ...registry.reads.manifest, name: 'flow', flowSteps: 3 } } };
+    const items = [
+      { scenario: 'reads', profile: 'load', rate: 10, durationSec: 100 },
+      { scenario: 'flow', profile: 'load', rate: 10, durationSec: 100 },
+      { scenario: 'flow', profile: 'soak', rate: 6, durationSec: 100 },
+    ];
+    const o = buildOptions(run({ items, targets: { reads: 'http://reads', flow: 'http://flow' } }), flows);
+    expect(o.scenarios.item0.timeUnit).toBe('1s');
+    expect(o.scenarios.item1).toMatchObject({ timeUnit: '3s', preAllocatedVUs: o.scenarios.item0.preAllocatedVUs });
+    expect(o.scenarios.item1.stages).toEqual(o.scenarios.item0.stages);
+    expect(o.scenarios.item2).toMatchObject({ executor: 'constant-arrival-rate', rate: 6, timeUnit: '3s' });
+  });
+
   describe('the VU cap of a run', () => {
     const two = [
       { scenario: 'reads', profile: 'load', rate: 10, durationSec: 100 },

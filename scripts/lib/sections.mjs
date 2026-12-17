@@ -43,5 +43,8 @@ export function checkSections(name, source, manifest) {
   for (const s of sections) {
     if (ENDPOINT.test(s.key) && !endpoints.has(s.key)) problems.push(`line ${s.begin}: section ${s.key} is not in manifest.yaml endpoints`);
   }
+  const flow = sections.find((s) => s.key === 'flow');
+  if (flow && !manifest.flowSteps) problems.push(`line ${flow.begin}: a flow section needs flowSteps in manifest.yaml, the number of requests one flow sends`);
+  if (!flow && manifest.flowSteps) problems.push('manifest.yaml sets flowSteps but requests.js has no flow section');
   return problems.map((p) => `${file}: ${p}`);
 }

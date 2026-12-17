@@ -120,6 +120,9 @@ export function checkScenarioFiles(name, manifest, readFile, files = ['requests.
     ...checkSections(name, readFile('requests.js'), manifest),
     ...files.flatMap((file) => [...checkNoK6Check(name, file, readFile(file)), ...checkK6Globals(name, file, readFile(file))]),
   ];
+  if (manifest.flowSteps && SAMPLER_EXPORT.test(readFile('requests.js'))) {
+    problems.push(`${name}/requests.js: flowSteps cannot be used with \`export const sampler\`, which sends one request per iteration`);
+  }
   if (manifest.sources && !SAMPLER_EXPORT.test(readFile('requests.js'))) {
     problems.push(`${name}/requests.js: manifest.yaml declares sources, which only a scenario with \`export const sampler\` can use`);
   }

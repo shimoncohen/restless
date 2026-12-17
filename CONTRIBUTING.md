@@ -15,7 +15,7 @@ Install the root packages first: `npm ci`.
 - `npm test`: the unit tests (Vitest), including the chart tests.
 - `npm run scenarios:verify`: checks this repo's scenarios. It needs the backend build; see
   [Checks](docs/scenarios.md#checks) for what it covers and how to prepare.
-- `npm run test:e2e`: runs the passing and failing examples through Compose and checks the exit codes, the result
+- `npm run test:e2e`: runs the passing, failing and flow examples through Compose and checks the exit codes, the result
   files and the goal verdicts (`sh scripts/e2e-local.sh`). It needs Docker with Compose.
 - `sh scripts/e2e-kind.sh`: installs the chart into a kind cluster and checks the running backend through its API.
   It needs helm, Docker and the root npm packages (`npm ci`). It deletes the cluster afterwards if it created it;

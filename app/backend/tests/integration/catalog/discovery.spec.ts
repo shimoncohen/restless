@@ -551,7 +551,7 @@ describe('discovery', function () {
         versionCount: 0,
         goneCount: 0,
         endpointCount: 0,
-        scenarioCount: 2,
+        scenarioCount: 3,
         instances: [
           {
             name: 'manual',
@@ -566,6 +566,7 @@ describe('discovery', function () {
         ],
         scenarios: [
           { name: 'httpbin', specHash: null, status: 'ok' },
+          { name: 'httpbin-flow', specHash: null, status: 'ok' },
           { name: 'httpbin-get', specHash: null, status: 'ok' },
         ],
       });
@@ -578,11 +579,11 @@ describe('discovery', function () {
 
       const api = response.body as ApiDetail;
 
-      expect(api).toMatchObject({ status: 'missing', instanceCount: 1, endpointCount: 4, scenarioCount: 2, missingCount: 1 });
+      expect(api).toMatchObject({ status: 'missing', instanceCount: 1, endpointCount: 4, scenarioCount: 3, missingCount: 1 });
       expect(api.instances[0]).toMatchObject({ name: 'manual', specUrl: `${a.base}/httpbin.yaml`, specHash: api.specHash });
       expect(api.endpoints.map((e) => [e.path, e.status, e.scenarios])).toEqual([
         ['/get', 'ok', ['httpbin', 'httpbin-get']],
-        ['/uuid', 'ok', ['httpbin', 'httpbin-get']],
+        ['/uuid', 'ok', ['httpbin', 'httpbin-flow', 'httpbin-get']],
         ['/anything', 'ok', ['httpbin']],
         ['/status/{code}', 'missing', []],
       ]);

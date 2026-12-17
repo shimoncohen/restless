@@ -63,6 +63,19 @@ describe('catalog', function () {
         repo: null,
       },
       {
+        name: 'httpbin-flow',
+        service: 'go-httpbin',
+        endpoints: [
+          { method: 'GET', path: '/uuid' },
+          { method: 'GET', path: '/anything/{id}' },
+        ],
+        writeEnabled: [],
+        goals: { p95Ms: 200, errorRate: 0.01, checkRate: 0.99 },
+        sampler: false,
+        sources: [],
+        repo: null,
+      },
+      {
         name: 'httpbin-get',
         service: 'go-httpbin',
         endpoints: [
@@ -106,6 +119,7 @@ describe('catalog', function () {
         (scenarios.body as { name: string; repo: string | null }[]).filter((s) => s.name.startsWith('httpbin')).map((s) => [s.name, s.repo])
       ).toEqual([
         ['httpbin', 'team'],
+        ['httpbin-flow', null],
         ['httpbin-get', null],
       ]);
     } finally {

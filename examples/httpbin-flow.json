@@ -1,0 +1,9 @@
+{
+  "runId": "local-flow",
+  "items": [
+    { "scenario": "httpbin-flow", "profile": "soak", "rate": 10, "durationSec": 20 }
+  ],
+  "overall": { "errorRate": 0.01 },
+  "targets": { "httpbin-flow": "http://echo:8080" },
+  "safety": { "errorRate": 0.2, "p99Ms": 5000 }
+}

@@ -65,12 +65,13 @@ so none of the `<repo>` rules apply to them.
 - `manifest.yaml`, checked against `scenarios/_schema/manifest.schema.json`: `name` (the folder name),
   `service` (the catalog API name), `source` (`openapi`, `har`, `curl` or `manual`), `specHash` (for
   `openapi`: the hash `catalog.mjs spec` printed), `expectedLatencyMs`, `memoryPerVuMi`, `endpoints`,
-  `writeEnabled`, `auth`, and `goals`.
+  `writeEnabled`, `auth`, `flowSteps` (for a flow: the number of requests one flow sends), and `goals`.
 - `requests.js`, which exports `iterate(ctx, data)` and, with writes, `teardown(ctx, data)`.
 - `spec.snapshot.json` for `source: openapi`: the spec it was generated from, as `catalog.mjs spec`
   wrote it. The verify command checks that its hash is the manifest's `specHash`.
 
-A scenario reads (`GET`, `HEAD`) or writes, not both. For an API named `<api>`, the read scenario is
+A scenario reads (`GET`, `HEAD`) or writes, not both, except a flow that writes (see "Flows from
+recordings"). For an API named `<api>`, the read scenario is
 `<api>` and the write scenario is `<api>-writes`. `ctx.send` is allowed in every scenario that lists
 any `writeEnabled` endpoint, so a write scenario must stay to the endpoints it lists. On several
 pods, `setup` and `teardown` run once, on pod 0, and the other pods get what `setup` returned through
@@ -166,6 +167,58 @@ id-like) under a name that does not look like auth (`token`, `key`, `secret`, `p
 value, and every body value, must be asked for: real IDs for test data, longer or odd-looking query
 values, body contents. A query parameter or body field whose name looks like auth is never copied:
 the manifest's `auth` setting covers it.
+
+### Flows from recordings
+
+A browser recording can become a flow: one iteration replays the recorded calls in order, passing the
+values one call reads from an earlier response.
+
+- Run `node scripts/skills/har.mjs --flow <file> <baseUrl>`. Show the user every step and every reuse
+  link ("step 3 path `{id}` = step 1 `$.id`"), and ask them to confirm each link and to drop steps that
+  are not part of the flow (polling, analytics). A link is a guess from matching values, never a fact.
+- When it names auth headers or query parameters, ask which Secret holds the token and set `auth`.
+  A cookie the cluster's router sets is not auth; ask when unsure.
+- Write one section per endpoint, as a function that sends the request, checks it and returns what
+  later steps need, then a `flow` section holding `iterate`, which calls them in the recorded order.
+  A step whose check fails ends the iteration, since later steps need its answer. No `mix` section, no
+  pauses between steps, and no `sampler`. A step that gets no answer fails its check too.
+- A flow that writes (the example below creates an order, then reads it) is the write scenario,
+  `<api>-writes`: it keeps the reads its flow needs, lists its writes in `writeEnabled` and exports
+  `teardown`, which removes what the flow created as in any write scenario. A flow of reads only is
+  the read scenario.
+- Set `flowSteps` in the manifest to the number of requests one flow sends. A run's rate stays in
+  requests per second: the run spreads each flow over `flowSteps` seconds, so a 3-step flow at rate 6
+  starts 2 flows a second.
+- When the API has a spec and every step's endpoint is in it, generate from the spec as usual
+  (`source: openapi`, `specHash`, the snapshot) and take only the order and links from the recording.
+  List the recorded endpoints the spec lacks and ask whether to drop them or use `source: har`.
+  Without a spec, the flow is `source: har`.
+- Never commit the HAR file. Body values still come from the user, as "Values from recordings" says.
+
+```js
+// restless:begin POST /orders
+function createOrder(ctx) {
+  const res = ctx.send('POST', '/orders', { customer: DATA.customer }, { tags: { name: 'POST /orders' } });
+  const ok = ctx.check(res, { 'POST /orders is 201 with an id': (r) => r.status === 201 && r.json('id') });
+  return ok ? res.json('id') : undefined;
+}
+// restless:end POST /orders
+
+// restless:begin GET /orders/{id}
+function getOrder(ctx, id) {
+  const res = ctx.get(`/orders/${id}`, { tags: { name: 'GET /orders/{id}' } });
+  ctx.check(res, { 'GET /orders/{id} is 200': (r) => r.status === 200 });
+}
+// restless:end GET /orders/{id}
+
+// restless:begin flow
+export function iterate(ctx) {
+  const id = createOrder(ctx);
+  if (id === undefined) return;
+  getOrder(ctx, id);
+}
+// restless:end flow
+```
 
 ### Write scenarios
 
