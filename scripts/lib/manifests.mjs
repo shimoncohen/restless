@@ -36,6 +36,13 @@ export function checkManifest(name, manifest, files) {
     if (!endpoints.has(w)) problems.push(`${file}: writeEnabled "${w}" is not in endpoints`);
     else if (READ_METHODS.has(w.split(' ')[0])) problems.push(`${file}: writeEnabled "${w}" is a read, not a write`);
   }
+  const p95 = manifest.goals?.p95Ms;
+  if (p95 !== undefined && manifest.expectedLatencyMs !== undefined && p95 < manifest.expectedLatencyMs) {
+    problems.push(
+      `${file}: goals.p95Ms ${p95} is below expectedLatencyMs ${manifest.expectedLatencyMs}, the measured p95, ` +
+        'so every run fails it; raise the goal or measure again',
+    );
+  }
   if (!files.has('requests.js')) problems.push(`${name}: requests.js is missing`);
   if (manifest.source === 'openapi' && !files.has('spec.snapshot.json')) {
     problems.push(`${name}: spec.snapshot.json is missing (source is openapi)`);

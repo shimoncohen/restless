@@ -26,6 +26,17 @@ describe('checkManifest', () => {
     expect(checkManifest('orders', valid, files)).toEqual([]);
   });
 
+  it('rejects a p95 goal below expectedLatencyMs, which every run would fail', () => {
+    const problems = checkManifest('orders', { ...valid, expectedLatencyMs: 5000, goals: { p95Ms: 500 } }, files);
+    expect(problems).toEqual([expect.stringMatching(/^orders\/manifest\.yaml: goals\.p95Ms 500 is below expectedLatencyMs 5000/)]);
+  });
+
+  it('accepts a p95 goal equal to expectedLatencyMs, and either one alone', () => {
+    expect(checkManifest('orders', { ...valid, expectedLatencyMs: 300 }, files)).toEqual([]);
+    expect(checkManifest('orders', { ...valid, expectedLatencyMs: 300, goals: { errorRate: 0.01 } }, files)).toEqual([]);
+    expect(checkManifest('orders', valid, files)).toEqual([]);
+  });
+
   it('reports schema errors with the file path', () => {
     const problems = checkManifest('orders', { ...valid, goals: { p95Ms: -1 } }, files);
     expect(problems[0]).toMatch(/^orders\/manifest\.yaml: \/goals\/p95Ms/);

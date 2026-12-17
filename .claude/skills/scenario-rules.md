@@ -206,7 +206,8 @@ report the measured value and ask whether to change the goal, rather than changi
 
 Set `expectedLatencyMs` from the smoke run: its measured p95, rounded up to the next 50 ms. k6 sizes
 its workers from it, and a value below the real latency makes it skip requests. Before the smoke run,
-use 100.
+use 100. `scenarios:verify` fails when the `p95Ms` goal is below `expectedLatencyMs`: every run would fail
+that goal, so report the measured value and ask, as for a failed goal above.
 
 Leave `memoryPerVuMi` out unless a run with at least 50 VUs per pod measured it: the backend then uses
 its configured default. With fewer VUs the pod's base memory and the memory each request uses dominate
