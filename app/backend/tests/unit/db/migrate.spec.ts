@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
 import { runMigrations, type Spawner } from '@src/db/migrate';
@@ -7,7 +6,7 @@ const fixture = path.resolve('tests/fixtures/app.test.yaml');
 const envWith = (password: string, config?: string): NodeJS.ProcessEnv => ({ ['RESTLESS_APP_CONFIG']: config, ['RESTLESS_DB_PASSWORD']: password });
 
 describe('runMigrations', () => {
-  it('should run prisma migrate deploy against the encoded database URL and the schema next to it', () => {
+  it('should run prisma migrate deploy against the encoded database URL and the config next to it', () => {
     const spawn = vi.fn<Spawner>().mockReturnValue({ status: 0, signal: null });
 
     const code = runMigrations(envWith('p@ss/word', fixture), spawn, vi.fn());
@@ -16,9 +15,8 @@ describe('runMigrations', () => {
 
     const [args, env] = spawn.mock.calls[0]!;
 
-    expect(args.slice(1, 4)).toEqual(['migrate', 'deploy', '--schema']);
-    expect(args[4]).toMatch(/prisma[/\\]schema\.prisma$/);
-    expect(existsSync(args[4]!)).toBe(true);
+    expect(args.slice(1, 4)).toEqual(['migrate', 'deploy', '--config']);
+    expect(args[4]).toMatch(/db[/\\]prisma\.config\.js$/);
     expect(env.DATABASE_URL).toBe('postgresql://postgres:p%40ss%2Fword@localhost:62432/restless?schema=restless');
   });
 

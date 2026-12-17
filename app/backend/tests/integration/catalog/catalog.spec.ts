@@ -5,7 +5,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { describe, beforeAll, afterAll, it, expect } from 'vitest';
 import httpStatusCodes from 'http-status-codes';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { SERVICES } from '@common/constants';
 import { ScenarioSource } from '@src/scenarios/scenarioSource';
 import { createTestApp, testAppConfig, testPrisma, type TestApp } from '@tests/helpers/testApp';

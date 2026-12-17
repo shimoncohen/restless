@@ -4,7 +4,7 @@ import type { components } from '@openapi';
 import type { AppConfig } from '@common/appConfig';
 import { SERVICES } from '@common/constants';
 import { HttpStatusError } from '@common/errors';
-import type { Api, ApiInstance, Endpoint, PrismaClient } from '@src/db/prisma/generated/client';
+import type { Api, ApiInstance, Endpoint, PrismaClient } from '@src/db/prisma/generated/client/client';
 import type { Manifest, ScenarioSource } from '@src/scenarios/scenarioSource';
 import { coverage } from './coverage';
 import { apiKey, findEnvironment, lastScans } from './environment';

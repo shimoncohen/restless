@@ -3,7 +3,7 @@ import httpStatusCodes from 'http-status-codes';
 import type { V1Job } from '@kubernetes/client-node';
 import type { components } from '@openapi';
 import { SERVICES } from '@common/constants';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { RunManager } from '@src/runs/models/runManager';
 import { Collector } from '@src/results/models/collector';
 import type { RunWatcher } from '@src/runs/models/runWatcher';

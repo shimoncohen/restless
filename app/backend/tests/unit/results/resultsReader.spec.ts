@@ -3,7 +3,7 @@ import { gzipSync } from 'node:zlib';
 import type { Logger } from 'pino';
 import { describe, expect, it, vi } from 'vitest';
 import { loadAppConfig } from '@common/appConfig';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { ResultsReader } from '@src/results/models/resultsReader';
 import type { ServiceMetrics } from '@src/results/models/serviceMetrics';
 import type { ScenarioSource } from '@src/scenarios/scenarioSource';

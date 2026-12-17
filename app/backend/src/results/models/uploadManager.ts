@@ -5,7 +5,7 @@ import { inject, injectable } from 'tsyringe';
 import type { AppConfig } from '@common/appConfig';
 import { BYTES_PER_MB, SERVICES } from '@common/constants';
 import { HttpStatusError } from '@common/errors';
-import type { ArtifactKind, Prisma, PrismaClient, RunState } from '@src/db/prisma/generated/client';
+import type { ArtifactKind, Prisma, PrismaClient, RunState } from '@src/db/prisma/generated/client/client';
 import { ACTIVE_STATES, hashToken } from '@src/runs/models/runManager';
 
 const GZIP_MAGIC = Buffer.from('1f8b', 'hex');

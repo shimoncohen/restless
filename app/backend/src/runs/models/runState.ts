@@ -1,5 +1,5 @@
 import type { V1Job } from '@kubernetes/client-node';
-import type { RunState, Verdict } from '@src/db/prisma/generated/client';
+import type { RunState, Verdict } from '@src/db/prisma/generated/client/client';
 import type { JobPod } from '@src/kube/kubeClient';
 
 type TerminalState = Extract<RunState, 'aborted' | 'error'>;

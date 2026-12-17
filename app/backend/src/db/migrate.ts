@@ -16,7 +16,7 @@ function runMigrations(env: NodeJS.ProcessEnv, spawn: Spawner = spawnNode, log: 
     return 1;
   }
   const cli = require.resolve('prisma/build/index.js');
-  const result = spawn([cli, 'migrate', 'deploy', '--schema', join(__dirname, 'prisma', 'schema.prisma')], { ...env, ['DATABASE_URL']: url });
+  const result = spawn([cli, 'migrate', 'deploy', '--config', join(__dirname, 'prisma.config.js')], { ...env, ['DATABASE_URL']: url });
   if (result.error) {
     log(`cannot run prisma migrate deploy: ${result.error.message}`);
   } else if (result.signal !== null) {

@@ -1,7 +1,7 @@
 import type { Logger } from 'pino';
 import { describe, it, expect, vi } from 'vitest';
 import type { AppConfig } from '@common/appConfig';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { Collector } from '@src/results/models/collector';
 import type { ScenarioSource } from '@src/scenarios/scenarioSource';
 

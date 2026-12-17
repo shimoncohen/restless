@@ -1,5 +1,5 @@
 import { kubeErrorMessage, type KubeClient } from '@src/kube/kubeClient';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { RUN_ID_LABEL } from '@src/runs/models/jobSpec';
 
 const MAX_REASON_LENGTH = 200;

@@ -3,7 +3,7 @@ import type { Logger } from 'pino';
 import { inject, injectable } from 'tsyringe';
 import type { AppConfig, SafetyLimits } from '@common/appConfig';
 import { SERVICES } from '@common/constants';
-import type { Prisma, PrismaClient } from '@src/db/prisma/generated/client';
+import type { Prisma, PrismaClient } from '@src/db/prisma/generated/client/client';
 import { ACTIVE_STATES } from '@src/runs/models/runManager';
 import { collectedEnd } from '@src/runs/models/runState';
 import type { Goals, ScenarioSource } from '@src/scenarios/scenarioSource';

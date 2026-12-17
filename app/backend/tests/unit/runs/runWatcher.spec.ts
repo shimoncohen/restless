@@ -3,7 +3,7 @@ import type { V1Job } from '@kubernetes/client-node';
 import type { Logger } from 'pino';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { loadAppConfig } from '@common/appConfig';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import type { KubeClient } from '@src/kube/kubeClient';
 import type { LiveRelay } from '@src/live/models/liveRelay';
 import type { Collector } from '@src/results/models/collector';

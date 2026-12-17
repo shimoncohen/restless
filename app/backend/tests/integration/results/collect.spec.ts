@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { describe, beforeAll, beforeEach, afterAll, it, expect, vi } from 'vitest';
 import type { components } from '@openapi';
-import type { PrismaClient, Run as DbRun } from '@src/db/prisma/generated/client';
+import type { PrismaClient, Run as DbRun } from '@src/db/prisma/generated/client/client';
 import { Collector } from '@src/results/models/collector';
 import { createTestApp, resetDb, testPrisma, type TestApp } from '@tests/helpers/testApp';
 

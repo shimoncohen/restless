@@ -5,7 +5,7 @@ import type { components } from '@openapi';
 import type { AppConfig, EnvironmentConfig } from '@common/appConfig';
 import { BYTES_PER_MB, SERVICES } from '@common/constants';
 import { HttpStatusError } from '@common/errors';
-import type { ApiSource, Prisma, PrismaClient } from '@src/db/prisma/generated/client';
+import type { ApiSource, Prisma, PrismaClient } from '@src/db/prisma/generated/client/client';
 import { kubeErrorMessage, type KubeClient, type ServiceTarget } from '@src/kube/kubeClient';
 import { apiKey, findEnvironment, instanceKey, lastScans } from './environment';
 import { isCurrent, newestVersion } from './instances';

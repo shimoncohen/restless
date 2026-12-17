@@ -1,7 +1,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import type { PoolConfig } from 'pg';
 import type { AppConfig } from '@common/appConfig';
-import { PrismaClient } from './prisma/generated/client';
+import { PrismaClient } from './prisma/generated/client/client';
 
 // pg waits forever by default, so an unreachable host would hang startup instead of failing it.
 const poolConfig = ({ username, schema: _schema, ...pool }: AppConfig['db']): PoolConfig => ({

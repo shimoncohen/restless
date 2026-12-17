@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { describe, beforeAll, beforeEach, afterAll, afterEach, it, expect } from 'vitest';
 import type { components } from '@openapi';
 import { SERVICES } from '@common/constants';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { fetchStream, type LiveRelay } from '@src/live/models/liveRelay';
 import type { RunWatcher } from '@src/runs/models/runWatcher';
 import { jobPod } from '@tests/helpers/fakeKubeClient';

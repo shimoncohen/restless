@@ -8,7 +8,7 @@ import request from 'supertest';
 import type { components } from '@openapi';
 import { SERVICES } from '@common/constants';
 import type { AppConfig } from '@common/appConfig';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { ResultsReader } from '@src/results/models/resultsReader';
 import { UploadManager } from '@src/results/models/uploadManager';
 import { createTestApp, resetDb, testPrisma, type TestApp } from '@tests/helpers/testApp';

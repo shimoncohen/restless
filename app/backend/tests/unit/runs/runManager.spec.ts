@@ -6,7 +6,7 @@ import type { Logger } from 'pino';
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { loadAppConfig } from '@common/appConfig';
 import { HttpStatusError } from '@common/errors';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { RunManager } from '@src/runs/models/runManager';
 import type { RunRequest } from '@src/runs/models/planning';
 import { ScenarioSource } from '@src/scenarios/scenarioSource';

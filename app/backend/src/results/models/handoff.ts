@@ -2,7 +2,7 @@ import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'tsyringe';
 import { BYTES_PER_MB, SERVICES } from '@common/constants';
 import { HttpStatusError } from '@common/errors';
-import { Prisma, type PrismaClient } from '@src/db/prisma/generated/client';
+import { Prisma, type PrismaClient } from '@src/db/prisma/generated/client/client';
 import { UPLOAD_STATES, UploadManager } from './uploadManager';
 
 const MAX_SETUP_BYTES = BYTES_PER_MB;

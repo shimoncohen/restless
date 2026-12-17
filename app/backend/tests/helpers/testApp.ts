@@ -8,7 +8,7 @@ import { initConfig } from '@src/common/config';
 import type { InjectionObject } from '@common/dependencyRegistration';
 import { loadAppConfig, type AppConfig } from '@common/appConfig';
 import { createPrismaClient } from '@src/db/createConnection';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { FakeKubeClient } from './fakeKubeClient';
 import { createRequestSender, type RequestSender } from './requestSender';
 

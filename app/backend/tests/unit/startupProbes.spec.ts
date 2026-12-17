@@ -1,6 +1,6 @@
 import { ApiException } from '@kubernetes/client-node';
 import { describe, it, expect, vi } from 'vitest';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { checkDependencies } from '@src/startupProbes';
 import { FakeKubeClient } from '@tests/helpers/fakeKubeClient';
 

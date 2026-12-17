@@ -6,7 +6,7 @@ import type { components } from '@openapi';
 import type { AppConfig } from '@common/appConfig';
 import { SERVICES } from '@common/constants';
 import { HttpStatusError } from '@common/errors';
-import type { Prisma, PrismaClient, RunState } from '@src/db/prisma/generated/client';
+import type { Prisma, PrismaClient, RunState } from '@src/db/prisma/generated/client/client';
 import { prepareRunSources } from '@src/catalog/models/sourceItems';
 import { kubeErrorMessage, type KubeClient } from '@src/kube/kubeClient';
 import type { ScenarioSource } from '@src/scenarios/scenarioSource';

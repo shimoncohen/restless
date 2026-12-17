@@ -2,7 +2,7 @@ import type { Application } from 'express';
 import type { DependencyContainer } from 'tsyringe';
 import { SERVICES } from '@common/constants';
 import type { KubeClient } from './kube/kubeClient';
-import type { PrismaClient } from './db/prisma/generated/client';
+import type { PrismaClient } from './db/prisma/generated/client/client';
 import { checkDependencies } from './startupProbes';
 import { registerExternalValues, type RegisterOptions } from './containerConfig';
 import { ServerBuilder } from './serverBuilder';
