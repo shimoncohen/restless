@@ -175,7 +175,9 @@ values one call reads from an earlier response.
 
 - Run `node scripts/skills/har.mjs --flow <file> <baseUrl>`. Show the user every step and every reuse
   link ("step 3 path `{id}` = step 1 `$.id`"), and ask them to confirm each link and to drop steps that
-  are not part of the flow (polling, analytics). A link is a guess from matching values, never a fact.
+  are not part of the flow (polling, analytics, static `.json` files under an assets path such as
+  `/Cesium/Assets/`, which the reader keeps because APIs serve `.json` too). A link is a guess from
+  matching values, never a fact.
 - When it names auth headers or query parameters, ask which Secret holds the token and set `auth`.
   A cookie the cluster's router sets is not auth; ask when unsure.
 - Write one section per endpoint, as a function that sends the request, checks it and returns what

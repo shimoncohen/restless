@@ -74,6 +74,27 @@ describe('harEndpoints', () => {
     ]);
   });
 
+  it('drops static files by resource type or extension, but keeps a JSON path', () => {
+    const rows = harEndpoints(
+      har(
+        entry('GET', 'http://a.test/static/js/536.chunk.js'),
+        { ...entry('GET', 'http://a.test/assets/logo'), _resourceType: 'image' },
+        entry('GET', 'http://a.test/assets/tile.PNG'),
+        entry('GET', 'http://a.test/Cesium/Assets/IAU2006_XYS_18.json'),
+        entry('POST', 'http://a.test/graphql'),
+      ),
+    );
+    expect(rows.map((r) => r.path)).toEqual(['/Cesium/Assets/IAU2006_XYS_18.json', '/graphql']);
+  });
+
+  it('keeps images under a base URL, since a tile server serves them as its API', () => {
+    const rows = harEndpoints(
+      har({ ...entry('GET', 'http://a.test/tiles/3/2/1.png'), _resourceType: 'image' }, entry('GET', 'http://a.test/tiles/viewer.js')),
+      'http://a.test/tiles',
+    );
+    expect(rows.map((r) => r.path)).toEqual(['/tiles/{id}/{id}/1.png']);
+  });
+
   it('matches the base URL by origin and path segment, not by string prefix', () => {
     const rows = harEndpoints(
       har(entry('GET', 'https://api.x.com/v1/a'), entry('GET', 'https://api.x.com.evil/v1/a'), entry('GET', 'https://api.x.com/v10/a'), entry('GET', 'https://api.x.com/v1')),

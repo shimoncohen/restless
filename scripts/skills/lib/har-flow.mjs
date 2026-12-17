@@ -1,12 +1,7 @@
-import { ID_SEGMENT, SECRET_NAME, addQuery, body, inBase, queryOut } from './har.mjs';
+import { ID_SEGMENT, SECRET_NAME, addQuery, body, inBase, isStatic, queryOut } from './har.mjs';
 
-const STATIC_TYPES = new Set(['script', 'stylesheet', 'image', 'font', 'media', 'document', 'manifest', 'texttrack']);
-const STATIC_FILE = /\.(m?js|css|map|html?|png|jpe?g|gif|svg|ico|webp|avif|woff2?|ttf|otf)$/i;
 // Shorter values (page=1, size=10, kind=map) match a response by chance far more often than by reuse.
 const MIN_REUSED_LENGTH = 4;
-
-const isStatic = (entry, url) =>
-  STATIC_TYPES.has(entry._resourceType) || (!entry._resourceType && STATIC_FILE.test(url.pathname));
 
 function childPath(at, key) {
   if (typeof key === 'number') return `${at}[${key}]`;
@@ -68,7 +63,7 @@ export function harFlow(har, baseUrl) {
     const { request, response } = entry;
     const url = new URL(request.url);
     if (!inBase(url, base)) dropped.otherHosts += 1;
-    else if (isStatic(entry, url)) dropped.static += 1;
+    else if (isStatic(entry, url, base)) dropped.static += 1;
     else {
       const step = steps.length + 1;
       const { path, reuse } = findReuse(request, url, produced);
