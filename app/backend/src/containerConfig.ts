@@ -10,7 +10,7 @@ import { stopTracing } from '@common/tracing';
 import { createLogger } from '@common/logger';
 import { loadAppConfig } from '@common/appConfig';
 import { createPrismaClient } from './db/createConnection';
-import type { PrismaClient } from './db/prisma/generated/client';
+import type { PrismaClient } from './db/prisma/generated/client/client';
 import { K8sKubeClient } from './kube/kubeClient';
 import { ScenarioSource } from './scenarios/scenarioSource';
 import { catalogRouterFactory, CATALOG_ROUTER_SYMBOL } from './catalog/routes/catalogRouter';

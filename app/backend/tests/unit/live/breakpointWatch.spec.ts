@@ -1,6 +1,6 @@
 import { pino } from 'pino';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { BreakpointWatch } from '@src/live/models/breakpointWatch';
 import type { LiveRelay, LiveMessage } from '@src/live/models/liveRelay';
 import type { LiveWindow } from '@src/live/models/mergeWindows';

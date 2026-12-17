@@ -2,7 +2,7 @@ import path from 'node:path';
 import type { Logger } from 'pino';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadAppConfig } from '@common/appConfig';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import type { KubeClient } from '@src/kube/kubeClient';
 import { ServiceMetrics } from '@src/results/models/serviceMetrics';
 

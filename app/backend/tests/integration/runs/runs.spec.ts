@@ -6,7 +6,7 @@ import { ApiException } from '@kubernetes/client-node';
 import { describe, beforeAll, beforeEach, afterAll, it, expect, vi } from 'vitest';
 import httpStatusCodes from 'http-status-codes';
 import type { components, operations } from '@openapi';
-import type { PrismaClient, RunState } from '@src/db/prisma/generated/client';
+import type { PrismaClient, RunState } from '@src/db/prisma/generated/client/client';
 import { createTestApp, resetDb, testPrisma, type TestApp } from '@tests/helpers/testApp';
 
 type RunRequest = components['schemas']['runRequest'];

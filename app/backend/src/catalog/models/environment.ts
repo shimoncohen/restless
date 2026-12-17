@@ -1,7 +1,7 @@
 import { StatusCodes } from 'http-status-codes';
 import type { AppConfig, EnvironmentConfig } from '@common/appConfig';
 import { HttpStatusError } from '@common/errors';
-import type { Prisma, PrismaClient } from '@src/db/prisma/generated/client';
+import type { Prisma, PrismaClient } from '@src/db/prisma/generated/client/client';
 
 function findEnvironment(config: AppConfig, name: string): EnvironmentConfig {
   const environment = config.environments.find((e) => e.name === name);

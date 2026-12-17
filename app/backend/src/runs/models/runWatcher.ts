@@ -3,7 +3,7 @@ import type { Logger } from 'pino';
 import { inject, injectable } from 'tsyringe';
 import type { AppConfig } from '@common/appConfig';
 import { SERVICES } from '@common/constants';
-import type { Prisma, PrismaClient } from '@src/db/prisma/generated/client';
+import type { Prisma, PrismaClient } from '@src/db/prisma/generated/client/client';
 import type { JobPod, KubeClient } from '@src/kube/kubeClient';
 import type { LiveRelay } from '@src/live/models/liveRelay';
 import { Collector } from '@src/results/models/collector';

@@ -5,7 +5,7 @@ import { describe, beforeAll, beforeEach, afterAll, afterEach, it, expect, vi } 
 import httpStatusCodes from 'http-status-codes';
 import { stringify } from 'yaml';
 import type { components } from '@openapi';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { SERVICES } from '@common/constants';
 import { apiKey } from '@src/catalog/models/environment';
 import type { AppConfig } from '@common/appConfig';

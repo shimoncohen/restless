@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, beforeAll, afterAll, it, expect } from 'vitest';
 import httpStatusCodes from 'http-status-codes';
 import supertest from 'supertest';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { createTestApp, testPrisma, type TestApp } from '@tests/helpers/testApp';
 
 describe('ui', function () {

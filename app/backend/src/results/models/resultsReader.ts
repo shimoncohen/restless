@@ -6,7 +6,7 @@ import type { components } from '@openapi';
 import type { AppConfig } from '@common/appConfig';
 import { SERVICES } from '@common/constants';
 import { HttpStatusError } from '@common/errors';
-import type { PrismaClient, RunResult } from '@src/db/prisma/generated/client';
+import type { PrismaClient, RunResult } from '@src/db/prisma/generated/client/client';
 import { cleanupOf, writingScenarios } from '@src/runs/models/cleanup';
 import type { ScenarioSource } from '@src/scenarios/scenarioSource';
 import { mergeSamplers, type PodSummary } from './merge';

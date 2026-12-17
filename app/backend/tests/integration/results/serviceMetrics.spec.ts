@@ -5,7 +5,7 @@ import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect, vi } 
 import type { components } from '@openapi';
 import { SERVICES } from '@common/constants';
 import type { AppConfig } from '@common/appConfig';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { averageLimitQueries, matchers, podLimitQueries, podUsageQueries, rangeQueries, restartsQuery } from '@src/results/models/prometheus';
 import { ServiceMetrics } from '@src/results/models/serviceMetrics';
 import { createTestApp, resetDb, testPrisma, type TestApp } from '@tests/helpers/testApp';

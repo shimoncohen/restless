@@ -2,7 +2,7 @@ import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
 import { loadAppConfig } from '@common/appConfig';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { UploadManager } from '../../../src/results/models/uploadManager';
 
 const config = loadAppConfig(path.resolve('tests/fixtures/app.test.yaml'), process.env);

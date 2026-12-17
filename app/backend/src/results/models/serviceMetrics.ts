@@ -7,7 +7,7 @@ import { SERVICES } from '@common/constants';
 import { HttpStatusError } from '@common/errors';
 import { isCurrent } from '@src/catalog/models/instances';
 import { lastScans } from '@src/catalog/models/environment';
-import type { PrismaClient, ServiceMetricStatus } from '@src/db/prisma/generated/client';
+import type { PrismaClient, ServiceMetricStatus } from '@src/db/prisma/generated/client/client';
 import { kubeErrorMessage, type KubeClient } from '@src/kube/kubeClient';
 import {
   matchers,

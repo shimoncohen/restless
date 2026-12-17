@@ -1,5 +1,5 @@
 import type { components } from '@openapi';
-import type { Prisma, TeardownStatus } from '@src/db/prisma/generated/client';
+import type { Prisma, TeardownStatus } from '@src/db/prisma/generated/client/client';
 import type { ScenarioSource } from '@src/scenarios/scenarioSource';
 
 type CleanupView = components['schemas']['cleanup'];

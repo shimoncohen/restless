@@ -1,7 +1,7 @@
 import type { Logger } from 'pino';
 import { inject, injectable } from 'tsyringe';
 import { SERVICES } from '@common/constants';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { RunManager } from '@src/runs/models/runManager';
 import type { Goals, ScenarioSource } from '@src/scenarios/scenarioSource';
 import type { LiveMessage, LiveRelay } from './liveRelay';

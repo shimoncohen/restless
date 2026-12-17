@@ -21,8 +21,6 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /build/app/backend/dist dist
 COPY app/backend/config config
 COPY --from=build /build/app/frontend/dist /app/ui
-# The client generated in the build stage carries the glibc query engine; this one carries the musl engine.
-RUN npx prisma generate --schema dist/db/prisma/schema.prisma
 
 # Files stay root:0 and group-readable, which OpenShift's arbitrary UID in group 0 needs; nothing here is written at runtime.
 USER 1000

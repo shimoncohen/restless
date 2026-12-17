@@ -9,7 +9,7 @@ export function setup(): void {
   execFileSync('docker', [...compose, 'up', '-d', '--wait'], { stdio: 'inherit' });
   // eslint-disable-next-line @typescript-eslint/naming-convention
   const config = loadAppConfig(path.resolve('tests/fixtures/app.test.yaml'), { RESTLESS_DB_PASSWORD: 'postgres' });
-  execFileSync('node_modules/.bin/prisma', ['migrate', 'deploy', '--schema', './src/db/prisma/schema.prisma'], {
+  execFileSync('node_modules/.bin/prisma', ['migrate', 'deploy', '--config', './src/db/prisma.config.ts'], {
     stdio: 'inherit',
     // eslint-disable-next-line @typescript-eslint/naming-convention
     env: { ...process.env, DATABASE_URL: databaseUrl(config.db) },

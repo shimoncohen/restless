@@ -3,7 +3,7 @@ import type { Logger } from 'pino';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { loadAppConfig, type AppConfig } from '@common/appConfig';
 import { Discovery, mapLimit, scanApiName } from '@src/catalog/models/discovery';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import type { KubeClient } from '@src/kube/kubeClient';
 
 const fixture = loadAppConfig(path.resolve('tests/fixtures/app.test.yaml'), process.env);

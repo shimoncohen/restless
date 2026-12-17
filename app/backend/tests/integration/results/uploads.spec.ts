@@ -5,7 +5,7 @@ import { describe, beforeAll, beforeEach, afterAll, it, expect } from 'vitest';
 import httpStatusCodes from 'http-status-codes';
 import request from 'supertest';
 import type { components } from '@openapi';
-import type { PrismaClient } from '@src/db/prisma/generated/client';
+import type { PrismaClient } from '@src/db/prisma/generated/client/client';
 import { hashToken } from '@src/runs/models/runManager';
 import { createTestApp, resetDb, testPrisma, type TestApp } from '@tests/helpers/testApp';
 
