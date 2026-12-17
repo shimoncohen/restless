@@ -53,4 +53,8 @@ The deterministic steps are scripts, each with tests in `tests/`:
   methods, paths with id-like segments masked as `{id}`, status, body shape (value types only) and
   query parameters. A query value is shown only when it is a plain word under a name that does not
   look like auth; every other value, and all body values, never appear and the skill asks you for
-  them. It never prints headers or cookies.
+  them. It never prints headers or cookies. With `--flow` it prints the calls in the order they were recorded,
+  one step each, and for each value a call sends that an earlier response returned (an id in the path, a query
+  value, a header such as a token, a body field), a link naming the earlier step and the response field, never the
+  value. It also names the headers and query parameters that look like auth, and counts the static files and calls
+  to other hosts it dropped.

@@ -159,7 +159,8 @@ export function iterate(ctx) {
 
 A HAR or cURL source gives structure and a few plain values. `har.mjs` prints the method, the path
 with id-like segments as `{id}`, query parameter names, and body keys with value types. It prints a
-query value only when it is a plain word (at most 15 letters, digits, `.`, `-`, `_` or `/`, not
+query value only when it is a plain word (at most 32 letters, digits, `.`, `-`, `_` or `/`, and not
+id-like: numbers, UUIDs, hex strings and any value of 16 or more characters without a `.` count as
 id-like) under a name that does not look like auth (`token`, `key`, `secret`, `passw`, `pwd`, `sig`,
 `session`, `auth`, `credential`, `jwt`, `bearer`, `otp`, `private`, `cookie`, `code`). Every other
 value, and every body value, must be asked for: real IDs for test data, longer or odd-looking query
