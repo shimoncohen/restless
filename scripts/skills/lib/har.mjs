@@ -4,6 +4,16 @@ export const ID_SEGMENT = [/^\d+$/, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-
 export const SECRET_NAME = /token|key|secret|passw|pwd|sig|session|auth|credential|jwt|bearer|otp|private|cookie|code/i;
 const MAX_VALUES = 5;
 
+const STATIC_TYPES = new Set(['script', 'stylesheet', 'font', 'media', 'document', 'manifest', 'texttrack']);
+const STATIC_FILE = /\.(m?js|css|map|html?|woff2?|ttf|otf)$/i;
+const IMAGE_FILE = /\.(png|jpe?g|gif|svg|ico|webp|avif)$/i;
+// Pages fetch chunks and tiles by XHR too, so the extension wins over the resource type; .json stays out since APIs serve it.
+// Images count only without a base URL: under one they may be a tile server's API.
+export const isStatic = (entry, url, base) =>
+  STATIC_TYPES.has(entry._resourceType) ||
+  STATIC_FILE.test(url.pathname) ||
+  (!base && (entry._resourceType === 'image' || IMAGE_FILE.test(url.pathname)));
+
 const isIdLike = (s) => ID_SEGMENT.slice(0, 4).some((re) => re.test(s));
 const isPlainWord = (v) => /^[A-Za-z0-9._/-]{1,32}$/.test(v) && !isIdLike(v);
 
@@ -51,9 +61,10 @@ export function inBase(url, base) {
 export function harEndpoints(har, baseUrl) {
   const base = baseUrl ? new URL(baseUrl) : undefined;
   const rows = new Map();
-  for (const { request, response } of har.log?.entries ?? []) {
+  for (const entry of har.log?.entries ?? []) {
+    const { request, response } = entry;
     const url = new URL(request.url);
-    if (!inBase(url, base)) continue;
+    if (!inBase(url, base) || isStatic(entry, url, base)) continue;
     const path = maskPath(url.pathname);
     const key = `${request.method} ${path}`;
     let row = rows.get(key);

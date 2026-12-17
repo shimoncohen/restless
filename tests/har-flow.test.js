@@ -119,7 +119,7 @@ describe('harFlow', () => {
       har(
         entry(0, 'GET', 'http://a.test/api/x'),
         entry(1, 'GET', 'http://a.test/api/app.js', { resourceType: 'script' }),
-        entry(2, 'GET', 'http://a.test/api/logo.png', { resourceType: null }),
+        entry(2, 'GET', 'http://a.test/api/site.css', { resourceType: null }),
         entry(3, 'GET', 'http://a.test/api/', { resourceType: 'document' }),
         entry(4, 'GET', 'http://cdn.test/api/y'),
       ),
@@ -127,6 +127,32 @@ describe('harFlow', () => {
     );
     expect(flow.steps.map((s) => s.path)).toEqual(['/api/x']);
     expect(flow.dropped).toEqual({ static: 3, otherHosts: 1 });
+  });
+
+  it('drops a static file the page fetched by XHR or fetch, but keeps a JSON path', () => {
+    const flow = harFlow(
+      har(
+        entry(0, 'GET', 'http://a.test/static/js/536.chunk.js', { resourceType: 'fetch' }),
+        entry(1, 'GET', 'http://a.test/assets/img/tile.PNG', { resourceType: 'xhr' }),
+        entry(2, 'GET', 'http://a.test/Cesium/Assets/IAU2006_XYS_18.json', { resourceType: 'xhr' }),
+        entry(3, 'POST', 'http://a.test/graphql', { postData: json({ query: 'q' }) }),
+      ),
+    );
+    expect(flow.steps.map((s) => s.path)).toEqual(['/Cesium/Assets/IAU2006_XYS_18.json', '/graphql']);
+    expect(flow.dropped).toEqual({ static: 2, otherHosts: 0 });
+  });
+
+  it('keeps images under a base URL, since a tile server serves them as its API', () => {
+    const flow = harFlow(
+      har(
+        entry(0, 'GET', 'http://a.test/tiles/3/2/1.png', { resourceType: 'image' }),
+        entry(1, 'GET', 'http://a.test/tiles/3/2/2.png', { resourceType: 'xhr' }),
+        entry(2, 'GET', 'http://a.test/tiles/viewer.js', { resourceType: 'fetch' }),
+      ),
+      'http://a.test/tiles',
+    );
+    expect(flow.steps.map((s) => s.path)).toEqual(['/tiles/{id}/{id}/1.png', '/tiles/{id}/{id}/2.png']);
+    expect(flow.dropped).toEqual({ static: 1, otherHosts: 0 });
   });
 
   it('skips response bodies that are not JSON', () => {

@@ -49,7 +49,10 @@ The deterministic steps are scripts, each with tests in `tests/`:
   first current instance of the manifest's `service` unless `--target` names one.
 - `node scripts/skills/changed.mjs [--base <ref>]`: the scenarios, suites and profiles a branch
   changed. It refuses a base that starts with `-`.
-- `node scripts/skills/har.mjs <file.har> [<base URL>]`: the endpoints of a HAR recording. It prints
+- `node scripts/skills/har.mjs <file.har> [<base URL>]`: the endpoints of a HAR recording, leaving out
+  static files: scripts, styles, fonts and pages, known by their resource type or by their file extension
+  even when the page fetched them by XHR. Images count as static only without a base URL; under one they are kept,
+  since a tile server serves them as its API. It keeps `.json` paths, since APIs serve them too. It prints
   methods, paths with id-like segments masked as `{id}`, status, body shape (value types only) and
   query parameters. A query value is shown only when it is a plain word under a name that does not
   look like auth; every other value, and all body values, never appear and the skill asks you for
