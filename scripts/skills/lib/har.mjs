@@ -1,13 +1,13 @@
 // Body values never leave this module; query values only when plain words under a non-secret name; ids in paths become {id}.
-const ID_SEGMENT = [/^\d+$/, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, /^[0-9a-f]{16,}$/i, /^[A-Za-z0-9+/_=-]{16,}$/, /^.{24,}$/];
+export const ID_SEGMENT = [/^\d+$/, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, /^[0-9a-f]{16,}$/i, /^[A-Za-z0-9+/_=-]{16,}$/, /^.{24,}$/];
 
-const SECRET_NAME = /token|key|secret|passw|pwd|sig|session|auth|credential|jwt|bearer|otp|private|cookie|code/i;
+export const SECRET_NAME = /token|key|secret|passw|pwd|sig|session|auth|credential|jwt|bearer|otp|private|cookie|code/i;
 const MAX_VALUES = 5;
 
 const isIdLike = (s) => ID_SEGMENT.slice(0, 4).some((re) => re.test(s));
 const isPlainWord = (v) => /^[A-Za-z0-9._/-]{1,32}$/.test(v) && !isIdLike(v);
 
-function addQuery(query, searchParams) {
+export function addQuery(query, searchParams) {
   for (const [name, value] of searchParams) {
     const entry = (query[name] ??= { values: new Set(), more: false });
     if (SECRET_NAME.test(name) || !isPlainWord(value) || entry.values.has(value)) continue;
@@ -16,7 +16,7 @@ function addQuery(query, searchParams) {
   }
 }
 
-const queryOut = (query) => Object.fromEntries(Object.entries(query).map(([n, e]) => [n, [...e.values, ...(e.more ? ['…'] : [])]]));
+export const queryOut = (query) => Object.fromEntries(Object.entries(query).map(([n, e]) => [n, [...e.values, ...(e.more ? ['…'] : [])]]));
 
 const maskPath = (pathname) =>
   pathname
@@ -31,7 +31,7 @@ function shape(value) {
   return typeof value;
 }
 
-function body(postData) {
+export function body(postData) {
   if (!postData?.text) return undefined;
   try {
     return shape(JSON.parse(postData.text));
@@ -40,7 +40,7 @@ function body(postData) {
   }
 }
 
-function inBase(url, base) {
+export function inBase(url, base) {
   if (!base) return true;
   if (url.origin !== base.origin) return false;
   const prefix = base.pathname.replace(/\/$/, '');
