@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/shimoncohen/restless/compare/app-v0.4.0...app-v0.5.0) (2026-12-17)
+
+
+### 🎉 Features
+
+* **scenarios:** replay browser flows at a request rate ([#17](https://github.com/shimoncohen/restless/issues/17)) ([7a4d85f](https://github.com/shimoncohen/restless/commit/7a4d85faa5ae51459a6b209f9547bb5989181241))
+* **skills:** add a flow mode to the HAR reader ([#14](https://github.com/shimoncohen/restless/issues/14)) ([bc6a8fb](https://github.com/shimoncohen/restless/commit/bc6a8fba6dea65d65bc1d3142f5aa5a416e7d45b))
+
 ## [0.4.0](https://github.com/shimoncohen/restless/compare/app-v0.3.0...app-v0.4.0) (2026-12-17)
 
 
