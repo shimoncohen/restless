@@ -1,10 +1,16 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterAll, afterEach } from 'vitest';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { stageBase, stageRepo } from '../scripts/lib/stage.mjs';
 
 const FIXTURE = new URL('./fixtures/scenario-repo', import.meta.url).pathname;
+// Other test files stage in parallel, so each file lists its own dir; it stays under .stage/, where docker can mount it.
+const STAGE_ROOT = new URL('../.stage', import.meta.url).pathname;
+mkdirSync(STAGE_ROOT, { recursive: true });
+const STAGE = mkdtempSync(join(STAGE_ROOT, 'test-'));
+process.env.RESTLESS_STAGE_DIR = STAGE;
+afterAll(() => rmSync(STAGE, { recursive: true, force: true }));
 const temps = [];
 afterEach(() => temps.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));
 const fixtureCopy = () => {
@@ -15,6 +21,12 @@ const fixtureCopy = () => {
 };
 
 describe('stageRepo', () => {
+  it('stages under RESTLESS_STAGE_DIR when it is set', () => {
+    const { dir, cleanup } = stageRepo(FIXTURE);
+    expect(dir.startsWith(`${STAGE}/restless-stage-`)).toBe(true);
+    cleanup();
+  });
+
   it('joins the shared folders, the repo scenarios and its tests in one tree', () => {
     const { dir, cleanup } = stageRepo(FIXTURE);
     temps.push(dir);

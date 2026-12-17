@@ -177,7 +177,7 @@ no requests, and fails a `minRate` goal on an item with one request, as no rate 
 
 ## Checks
 
-- `npm test`: unit tests.
+- `npm test`: unit tests. Some of them run `scenarios:verify`, so they need the backend build described below.
 - `npm run scenarios:verify`: manifests, registry freshness, generated sections, that each
   `openapi` scenario's `specHash` is the hash of its `spec.snapshot.json`, that the backend's own
   scenario source lists every scenario, profiles, suites, and a `k6 inspect --execution-requirements`

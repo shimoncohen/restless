@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,6 +9,8 @@ const script = (name) => new URL(`../scripts/${name}`, import.meta.url).pathname
 const node = (name, ...args) => spawnSync('node', [script(name), ...args], { encoding: 'utf8' });
 const version = readFileSync(new URL('../scenarios/version.txt', import.meta.url).pathname, 'utf8').trim();
 
+// Tests here start node scripts, some of which run vitest, and the 5 s default is too short under a full parallel run.
+vi.setConfig({ testTimeout: 30000 });
 const temps = [];
 afterEach(() => temps.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));
 const tempDir = () => {

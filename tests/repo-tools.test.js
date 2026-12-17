@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterAll, afterEach, vi } from 'vitest';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,6 +8,14 @@ import { stageBase } from '../scripts/lib/stage.mjs';
 const FIXTURE = new URL('./fixtures/scenario-repo', import.meta.url).pathname;
 const script = (name) => new URL(`../scripts/${name}`, import.meta.url).pathname;
 const node = (name, ...args) => spawnSync('node', [script(name), ...args], { encoding: 'utf8' });
+// Tests here start node scripts, some of which run vitest, and the 5 s default is too short under a full parallel run.
+vi.setConfig({ testTimeout: 30000 });
+// Child scripts inherit it, so the stage-dir counts below see only this file's runs; under .stage/ docker can mount it.
+const STAGE_ROOT = new URL('../.stage', import.meta.url).pathname;
+mkdirSync(STAGE_ROOT, { recursive: true });
+const STAGE = mkdtempSync(join(STAGE_ROOT, 'test-'));
+process.env.RESTLESS_STAGE_DIR = STAGE;
+afterAll(() => rmSync(STAGE, { recursive: true, force: true }));
 
 const temps = [];
 afterEach(() => temps.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));
