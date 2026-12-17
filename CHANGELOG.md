@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/shimoncohen/restless/compare/app-v0.5.0...app-v0.5.1) (2026-12-17)
+
+
+### 🐛 Bug Fixes
+
+* **skills:** drop static files by extension in both HAR reader modes ([#19](https://github.com/shimoncohen/restless/issues/19)) ([9136f45](https://github.com/shimoncohen/restless/commit/9136f45539d7d8add806c7bcd108e43cf05feba6)), closes [#18](https://github.com/shimoncohen/restless/issues/18)
+
 ## [0.5.0](https://github.com/shimoncohen/restless/compare/app-v0.4.0...app-v0.5.0) (2026-12-17)
 
 
