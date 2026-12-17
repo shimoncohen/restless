@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/shimoncohen/restless/compare/app-v0.3.0...app-v0.4.0) (2026-12-17)
+
+
+### 🎉 Features
+
+* fail verify when a p95 goal is below the expected latency ([#11](https://github.com/shimoncohen/restless/issues/11)) ([a542daa](https://github.com/shimoncohen/restless/commit/a542daabd63620d4762b8f9a725ef7aea4869e4b))
+
+
+### 📝 Documentation
+
+* smoke-run every scenario after a deploy ([#9](https://github.com/shimoncohen/restless/issues/9)) ([aecc7de](https://github.com/shimoncohen/restless/commit/aecc7de775f3b339af3fa68e3b563eed803aae87))
+
 ## [0.3.0](https://github.com/shimoncohen/restless/compare/app-v0.2.0...app-v0.3.0) (2026-12-15)
 
 
