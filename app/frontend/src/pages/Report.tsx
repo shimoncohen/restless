@@ -4,12 +4,12 @@ import { Link, useNavigate } from 'react-router';
 import { api, type GoalName, type Run, type RunResult, type TargetMetrics } from '../api';
 import { Charts, Row } from '../components/Charts';
 import { ErrorAlert, Facts, PageHead, Panel, StatusIcon, Timeline, goalWord, itemLabel } from '../components/common';
-import { GOAL_LABELS, formatDateTime, formatDuration, formatGoalValue, formatMs, formatPercent, formatRate, joinNotes, peakNote } from '../format';
+import { GOAL_LABELS, NONE, formatBytes, formatDateTime, formatDuration, formatGoalValue, formatMs, formatPercent, formatRate, joinNotes, peakNote } from '../format';
 import { useLoad } from '../hooks';
 import { downloadReport } from '../reportExport';
 import { formFromRun } from '../runForm';
 import { banner, cleanupNotice, totalSec } from '../runState';
-import { mixLine, pickedLine, phases, requestsLine, runTitle, saturated } from '../runView';
+import { memoryShare, memoryWarning, mixLine, pickedLine, phases, requestsLine, runTitle, saturated } from '../runView';
 import { hasPending, serviceCards, type ServiceCard } from '../serviceMetricsView';
 import { PHONE, restless, useTokens } from '../theme';
 
@@ -86,6 +86,42 @@ function MeasuresTable({ run, results }: { run: Run; results: RunResult[] }) {
                 <TableCell align="right">{formatMs(r.p95Ms)}</TableCell>
                 <TableCell align="right">{formatMs(r.p99Ms)}</TableCell>
                 <TableCell align="right">{r.droppedIterations}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Box>
+    </Panel>
+  );
+}
+
+const BYTES_PER_MIB = 1024 * 1024;
+
+function PodsTable({ run }: { run: Run }) {
+  const bytes = (b: number | null) => (b === null ? NONE : formatBytes(b));
+  return (
+    <Panel title={<span id="run-pods">Run pods</span>} aria-labelledby="run-pods">
+      <Box sx={{ overflowX: 'auto' }}>
+        <Table size="small" aria-labelledby="run-pods" sx={{ minWidth: 560 }}>
+          <TableHead>
+            <TableRow>
+              <TableCell>Pod</TableCell>
+              <TableCell align="right">Peak memory</TableCell>
+              <TableCell align="right">Memory limit</TableCell>
+              <TableCell align="right">Peak of limit</TableCell>
+              <TableCell align="right">Peak VUs</TableCell>
+              <TableCell align="right">Memory per VU</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {run.podResults.map((p) => (
+              <TableRow key={p.pod}>
+                <TableCell>{p.pod}</TableCell>
+                <TableCell align="right">{bytes(p.memoryPeakBytes)}</TableCell>
+                <TableCell align="right">{bytes(p.memoryLimitBytes)}</TableCell>
+                <TableCell align="right">{formatPercent(memoryShare(p))}</TableCell>
+                <TableCell align="right">{p.vusMax ?? NONE}</TableCell>
+                <TableCell align="right">{p.memoryPerVuMi === null ? NONE : formatBytes(p.memoryPerVuMi * BYTES_PER_MIB)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -230,6 +266,7 @@ export function Report({ run }: { run: Run }) {
   const droppedNote = anySaturated ? 'k6 could not keep up' : overall?.droppedIterations ? 'too few to change the result' : 'k6 kept up';
   const hasSeries = series.data?.series.some((s) => s.points.length > 0) ?? false;
   const cleanup = results.data && cleanupNotice(results.data.cleanup);
+  const memory = memoryWarning(run);
 
   return (
     <>
@@ -268,6 +305,7 @@ export function Report({ run }: { run: Run }) {
       {anySaturated && (
         <Alert severity="warning">k6 dropped 1% or more of an item's iterations because all its VUs were busy, usually waiting on slow responses, so the achieved rate is below the target.</Alert>
       )}
+      {memory && <Alert severity="warning">{memory}</Alert>}
       <ErrorAlert message={results.error ?? series.error} />
       {results.data && rows.length === 0 && <Alert severity="info">This run has no results: it ended before its goals could be judged.</Alert>}
 
@@ -296,6 +334,7 @@ export function Report({ run }: { run: Run }) {
       {series.data && !hasSeries && <Alert severity="info">No time series for this run.</Alert>}
 
       {rows.length > 0 && <MeasuresTable run={run} results={rows} />}
+      {run.podResults.length > 0 && <PodsTable run={run} />}
       {results.data?.samplers.map((sampler) => {
         const picked = pickedLine(run, sampler);
         return (

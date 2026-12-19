@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RequestsExport, Run } from './api';
-import { mixLine, pickedLine, phases, preStartChecks, requestsLine, runTitle, saturated } from './runView';
+import { memoryShare, memoryWarning, mixLine, pickedLine, phases, preStartChecks, requestsLine, runTitle, saturated } from './runView';
 
 const run = (over: Partial<Run>): Run =>
   ({
@@ -199,5 +199,43 @@ describe('requestsLine', () => {
     expect(requestsLine(exported({ missingPods: [2], refused: 1, complete: false }))).toBe(
       '1,234,567 requests recorded, incomplete: pod 2 missing, storage budget was full'
     );
+  });
+
+  describe('pod memory', () => {
+    const MIB = 1024 * 1024;
+    const pod = (over: Partial<Run['podResults'][number]>): Run['podResults'][number] => ({
+      pod: 0,
+      exitCode: 0,
+      memoryPeakBytes: 400 * MIB,
+      memoryLimitBytes: 512 * MIB,
+      vusMax: 30,
+      memoryPerVuMi: 9.1,
+      ...over,
+    });
+
+    it('should give the peak as a share of the limit, and null without a peak or a limit', () => {
+      expect(memoryShare(pod({}))).toBe(400 / 512);
+      expect(memoryShare(pod({ memoryPeakBytes: null }))).toBeNull();
+      expect(memoryShare(pod({ memoryLimitBytes: null }))).toBeNull();
+      expect(memoryShare(pod({ memoryLimitBytes: 0 }))).toBeNull();
+    });
+
+    it('should warn only about pods whose peak passed 80% of their limit', () => {
+      const pods = [
+        pod({ pod: 0, memoryPeakBytes: 483 * MIB }),
+        pod({ pod: 1, memoryPeakBytes: 0.8 * 512 * MIB }),
+        pod({ pod: 2, memoryLimitBytes: null }),
+        pod({ pod: 3, memoryPeakBytes: 500 * MIB }),
+      ];
+      expect(memoryWarning(run({ podResults: pods }))).toBe(
+        "Pods 0 (94%) and 3 (98%) used over 80% of their memory limit at their peak, so a longer or faster run may run out of memory: check the scenario's memoryPerVuMi against the memory per VU under Run pods."
+      );
+      expect(memoryWarning(run({ podResults: [pods[0]!] }))).toMatch(/^Pod 0 \(94%\) used over 80% of its memory limit at its peak/);
+    });
+
+    it('should not warn when no pod is near its limit or no pod reported', () => {
+      expect(memoryWarning(run({ podResults: [pod({})] }))).toBeNull();
+      expect(memoryWarning(run({ podResults: [] }))).toBeNull();
+    });
   });
 });

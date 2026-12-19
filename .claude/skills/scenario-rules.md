@@ -267,7 +267,9 @@ that goal, so report the measured value and ask, as for a failed goal above.
 
 Leave `memoryPerVuMi` out unless a run with at least 50 VUs per pod measured it: the backend then uses
 its configured default. With fewer VUs the pod's base memory and the memory each request uses dominate
-its peak, so dividing by the VUs overstates the cost and plans too many pods.
+its peak, so dividing by the VUs overstates the cost and plans too many pods. Read the measured value from the
+"Run pods" table on the run's report, or `memoryPerVuMi` in `podResults` of `GET /runs/{id}`, and take the
+highest pod's.
 
 ## Smoke runs
 
