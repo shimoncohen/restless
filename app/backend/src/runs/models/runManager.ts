@@ -4,7 +4,7 @@ import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'tsyringe';
 import type { components } from '@openapi';
 import type { AppConfig } from '@common/appConfig';
-import { SERVICES } from '@common/constants';
+import { BYTES_PER_MB, SERVICES } from '@common/constants';
 import { HttpStatusError } from '@common/errors';
 import type { Prisma, PrismaClient, RunState } from '@src/db/prisma/generated/client/client';
 import { prepareRunSources } from '@src/catalog/models/sourceItems';
@@ -45,7 +45,14 @@ const hashToken = (token: string): string => createHash('sha256').update(token).
 const runInclude = { items: { orderBy: { position: 'asc' } }, podResults: { orderBy: { pod: 'asc' } } } satisfies Prisma.RunInclude;
 type RunRow = Prisma.RunGetPayload<{ include: typeof runInclude }>;
 
-const toView = (row: RunRow, writing: string[]): RunView => ({
+const MEMORY_PER_VU_DECIMALS = 1;
+
+function memoryPerVuMi(peakBytes: bigint | null, vusMax: number | null, podBaseMemoryMi: number): number | null {
+  if (peakBytes === null || vusMax === null || vusMax === 0) return null;
+  return Math.max(0, Number(((Number(peakBytes) / BYTES_PER_MB - podBaseMemoryMi) / vusMax).toFixed(MEMORY_PER_VU_DECIMALS)));
+}
+
+const toView = (row: RunRow, writing: string[], podBaseMemoryMi: number): RunView => ({
   id: row.id,
   environment: row.environment,
   state: row.state,
@@ -65,6 +72,7 @@ const toView = (row: RunRow, writing: string[]): RunView => ({
     memoryPeakBytes: p.memoryPeakBytes === null ? null : Number(p.memoryPeakBytes),
     memoryLimitBytes: p.memoryLimitBytes === null ? null : Number(p.memoryLimitBytes),
     vusMax: p.vusMax,
+    memoryPerVuMi: memoryPerVuMi(p.memoryPeakBytes, p.vusMax, podBaseMemoryMi),
   })),
   verdict: row.verdict,
   incomplete: row.incomplete,
@@ -205,7 +213,7 @@ class RunManager {
   public async getRun(id: string): Promise<RunView> {
     const row = await this.prisma.run.findUnique({ where: { id }, include: runInclude });
     if (!row) throw new HttpStatusError(StatusCodes.NOT_FOUND, `run ${id} not found`);
-    return toView(row, writingScenarios(this.scenarios));
+    return toView(row, writingScenarios(this.scenarios), this.config.kubernetes.podBaseMemoryMi);
   }
 
   public async listRuns(filter: RunFilter): Promise<RunList> {
@@ -225,7 +233,7 @@ class RunManager {
       }),
       this.prisma.run.count({ where }),
     ]);
-    return { items: rows.map((row) => toView(row, writing)), total };
+    return { items: rows.map((row) => toView(row, writing, this.config.kubernetes.podBaseMemoryMi)), total };
   }
 
   private async deleteStoppedJob(id: string): Promise<void> {

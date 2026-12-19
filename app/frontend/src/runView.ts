@@ -129,3 +129,23 @@ export function requestsLine({ lines, missingPods, refused, truncatedPods, skipp
   ].filter(Boolean);
   return `${formatCount(lines)} ${lines === 1 ? 'request' : 'requests'} recorded${why.length > 0 ? `, incomplete: ${why.join(', ')}` : ''}`;
 }
+
+type PodResult = Run['podResults'][number];
+const MEMORY_WARN_SHARE = 0.8;
+
+export const memoryShare = ({ memoryPeakBytes: peak, memoryLimitBytes: limit }: PodResult): number | null =>
+  peak === null || !limit ? null : peak / limit;
+
+export function memoryWarning(run: Run): string | null {
+  const near = run.podResults.flatMap((p) => {
+    const share = memoryShare(p);
+    return share !== null && share > MEMORY_WARN_SHARE ? [`${p.pod} (${Math.round(share * 100)}%)`] : [];
+  });
+  if (near.length === 0) return null;
+  const one = near.length === 1;
+  const pods = one ? near[0] : `${near.slice(0, -1).join(', ')} and ${near.at(-1)}`;
+  return (
+    `${one ? 'Pod' : 'Pods'} ${pods} used over ${MEMORY_WARN_SHARE * 100}% of ${one ? 'its' : 'their'} memory limit at ${one ? 'its' : 'their'} peak, ` +
+    "so a longer or faster run may run out of memory: check the scenario's memoryPerVuMi against the memory per VU under Run pods."
+  );
+}

@@ -105,6 +105,26 @@ describe('result uploads', function () {
       expect((await t.requestSender.getRun({ pathParams: { runId: run.id } })).body).toMatchObject({ podResults: [{ pod: 0, vusMax: null }] });
     });
 
+    it('should return memory per VU as the peak less the pod base memory, over the highest VU count', async function () {
+      const memoryPerVuMi = async (memory: Record<string, unknown>): Promise<unknown> => {
+        expect((await complete(0, undefined, memory)).status).toBe(httpStatusCodes.NO_CONTENT);
+
+        const response = await t.requestSender.getRun({ pathParams: { runId: run.id } });
+
+        expect(response).toSatisfyApiSpec();
+
+        return (response.body as { podResults: { memoryPerVuMi: unknown }[] }).podResults[0]?.memoryPerVuMi;
+      };
+
+      await expect(memoryPerVuMi({ memoryPeakBytes: 1024 * 1024 * 1024, vusMax: 96 })).resolves.toBe(10);
+      await expect(memoryPerVuMi({ memoryPeakBytes: 100 * 1024 * 1024, vusMax: 3 })).resolves.toBe(12);
+      await expect(memoryPerVuMi({ memoryPeakBytes: 200 * 1024 * 1024, vusMax: 3 })).resolves.toBe(45.3);
+      await expect(memoryPerVuMi({ memoryPeakBytes: 32 * 1024 * 1024, vusMax: 4 })).resolves.toBe(0);
+      await expect(memoryPerVuMi({ memoryPeakBytes: 1024 * 1024 * 1024, vusMax: 0 })).resolves.toBeNull();
+      await expect(memoryPerVuMi({ memoryPeakBytes: 1024 * 1024 * 1024 })).resolves.toBeNull();
+      await expect(memoryPerVuMi({ vusMax: 96 })).resolves.toBeNull();
+    });
+
     it("should record the pod's exit code, and keep the latest one", async function () {
       expect((await complete(99)).status).toBe(httpStatusCodes.NO_CONTENT);
       expect((await complete(0)).status).toBe(httpStatusCodes.NO_CONTENT);

@@ -838,6 +838,8 @@ export type components = {
       memoryLimitBytes: number | null;
       /** @description the most virtual users the pod's k6 had at once; null when the pod's summary was unreadable */
       vusMax: number | null;
+      /** @description MiB per virtual user, worked out as run sizing does: the peak less kubernetes.podBaseMemoryMi, over vusMax, to one decimal and never below 0; null when the peak or vusMax is missing or vusMax is 0 */
+      memoryPerVuMi: number | null;
     };
     restartRequest: {
       /** @description the new rate of each item, in the run's item order */
