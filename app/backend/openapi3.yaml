@@ -1782,6 +1782,7 @@ components:
         - memoryPeakBytes
         - memoryLimitBytes
         - vusMax
+        - memoryPerVuMi
       properties:
         pod:
           type: integer
@@ -1812,6 +1813,14 @@ components:
           description: >-
             the most virtual users the pod's k6 had at once; null when the pod's
             summary was unreadable
+        memoryPerVuMi:
+          type: number
+          minimum: 0
+          nullable: true
+          description: >-
+            MiB per virtual user, worked out as run sizing does: the peak less
+            kubernetes.podBaseMemoryMi, over vusMax, to one decimal and never
+            below 0; null when the peak or vusMax is missing or vusMax is 0
     restartRequest:
       type: object
       additionalProperties: false

@@ -31,6 +31,8 @@ peak rate, and enough pods that their pre-allocated VUs fit in the VUs one pod c
 `(90% of kubernetes.resources.limits.memory - podBaseMemoryMi) / memoryPerVuMi` VUs, at most
 `vusPerPod`, and at least 1. A scenario's manifest can set its own `memoryPerVuMi`; one without uses
 `kubernetes.memoryPerVuMi`, and a run with several scenarios sizes its pods for the costliest one. A run that needs more pods than `limits.maxPodsPerRun` is refused.
+After a run, `GET /runs/{id}` gives each pod's measured `memoryPerVuMi` in `podResults`, worked out the same way:
+its peak memory less `podBaseMemoryMi`, over the most VUs it had.
 
 k6 can grow a scenario from its pre-allocated VUs to four times as many when the target slows down.
 The run config therefore carries `pods` and `maxVusPerPod`, and the scenarios' `maxVUs` are lowered so

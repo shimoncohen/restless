@@ -18,7 +18,9 @@ how many requests were recorded and, when the log has gaps, which pods are missi
 for a run without a request log. "Download report" saves the report as one HTML file that opens offline and follows the
 reader's light or dark setting, with every section open and without hover tooltips. Its charts keep
 the shape they had when saved, so a file saved on a wide screen shows short charts on a phone. The pods' own k6 HTML reports stay
-available from the API (`GET /runs/{runId}/pods/{pod}/report`) until they expire. It follows the OS light or dark setting and works at phone width.
+available from the API (`GET /runs/{runId}/pods/{pod}/report`) until they expire. The report's "Run pods" table shows
+each pod's peak memory against its limit, its peak VUs and its memory per VU, and the report warns when a pod's peak
+passed 80% of its limit, since a longer or faster run of the same scenario may then run out of memory. It follows the OS light or dark setting and works at phone width.
 
 ### Live view
 
