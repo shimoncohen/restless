@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0](https://github.com/shimoncohen/restless/compare/app-v0.5.0...app-v0.6.0) (2026-12-19)
+
+
+### 🎉 Features
+
+* show run pods' memory use and warn near the limit ([#24](https://github.com/shimoncohen/restless/issues/24)) ([2bd1547](https://github.com/shimoncohen/restless/commit/2bd1547c4dbf4dfe5fdf6478e03aaace5bbbcdfc)), closes [#23](https://github.com/shimoncohen/restless/issues/23)
+
+
+### 🐛 Bug Fixes
+
+* **skills:** drop static files by extension in both HAR reader modes ([#19](https://github.com/shimoncohen/restless/issues/19)) ([9136f45](https://github.com/shimoncohen/restless/commit/9136f45539d7d8add806c7bcd108e43cf05feba6)), closes [#18](https://github.com/shimoncohen/restless/issues/18)
+
 ## [0.5.0](https://github.com/shimoncohen/restless/compare/app-v0.4.0...app-v0.5.0) (2026-12-17)
 
 
