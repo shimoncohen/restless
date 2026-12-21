@@ -954,7 +954,7 @@ export type components = {
       /** @description the target name of the run */
       target: string;
       /**
-       * @description ok: every series was copied, except that restarts may be missing (restarts is then null). partial: some other series were not reported. notReported: the Service's pods published no metrics. notScanned: the target is not a Service found by a scan. notConfigured: the environment has no Prometheus URL. unavailable: Prometheus could not be asked, so it can be retried. pending: not copied yet. notCopied: the run ended before the copy window, so no copy was made.
+       * @description ok: every series was copied, except that restarts may be missing (restarts is then null). partial: some other series were not reported. notReported: the Service's pods published no metrics. notScanned: the target is not a Service in a namespace the environment scans. notConfigured: the environment has no Prometheus URL. unavailable: Prometheus could not be asked, so it can be retried. pending: not copied yet. notCopied: the run ended before the copy window, so no copy was made.
        * @enum {string}
        */
       status: 'ok' | 'partial' | 'notReported' | 'notScanned' | 'notConfigured' | 'unavailable' | 'pending' | 'notCopied';

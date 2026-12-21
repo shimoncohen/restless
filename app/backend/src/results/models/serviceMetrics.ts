@@ -5,8 +5,6 @@ import type { components } from '@openapi';
 import type { AppConfig, EnvironmentConfig } from '@common/appConfig';
 import { SERVICES } from '@common/constants';
 import { HttpStatusError } from '@common/errors';
-import { isCurrent } from '@src/catalog/models/instances';
-import { lastScans } from '@src/catalog/models/environment';
 import type { PrismaClient, ServiceMetricStatus } from '@src/db/prisma/generated/client/client';
 import { kubeErrorMessage, type KubeClient } from '@src/kube/kubeClient';
 import {
@@ -35,6 +33,7 @@ const AFTER_RUN_SEC = 60;
 const DEFAULT_DELAY_SEC = 90;
 // Prometheus keeps 15 days, so an older run has nothing left to copy.
 const COPY_WITHIN_DAYS = 14;
+const IN_CLUSTER_HOST = /^[^.]+\.([^.]+)\.svc\.cluster\.local$/;
 const RUNS_PER_TICK = 5;
 const MAX_MESSAGE_LENGTH = 200;
 const RANGE_SERIES: RangeSeries[] = ['cpu', 'memory', 'p95Ms', 'rate', 'errors5xx'];
@@ -209,44 +208,27 @@ class ServiceMetrics {
     services: Map<string, Promise<Awaited<ReturnType<KubeClient['listServices']>>>>
   ): Promise<Outcome> {
     if (environment?.prometheusUrl === undefined) return nothing('notConfigured');
-    let origin: string;
+    let target: URL;
     try {
-      origin = new URL(url).origin;
+      target = new URL(url);
     } catch {
       return nothing('notScanned', 'the target URL is not valid');
     }
+    const namespace = IN_CLUSTER_HOST.exec(target.hostname)?.[1];
+    // The chart lets the backend list Services only in the namespaces it scans.
+    if (namespace === undefined || !(environment.scanNamespaces ?? []).includes(namespace)) {
+      return nothing('notScanned', 'the target is not a Service in a namespace this environment scans');
+    }
     try {
-      const instances = await this.currentInstances(environment, origin);
-      if (instances.length === 0) return nothing('notScanned', 'the target is not a Service found by a scan');
-      if (instances.length > 1) {
-        return nothing(
-          'notScanned',
-          `more than one scanned Service has this address: ${instances.map((i) => `${i.namespace}/${i.service}`).join(', ')}`
-        );
-      }
-      const [instance] = instances as [{ namespace: string; service: string }];
-      const { namespace } = instance;
       if (!services.has(namespace)) services.set(namespace, this.kube.listServices(namespace));
-      const service = (await services.get(namespace))?.find((s) => s.name === instance.service);
-      if (service === undefined) return nothing('notScanned', 'the Service is no longer in the cluster');
+      const service = (await services.get(namespace))?.find((s) => s.baseUrls.includes(target.origin));
+      if (service === undefined) return nothing('notScanned', 'no Service in the cluster has this address');
       if (Object.keys(service.selector).length === 0) return nothing('notReported', 'the Service selects no pods');
       return await this.query(environment.prometheusUrl, namespace, service.selector, startSec, endSec);
     } catch (err) {
       this.logger.warn({ msg: 'service metrics unavailable', runId, err });
       return nothing('unavailable', err instanceof PrometheusError ? err.message : kubeErrorMessage(err).slice(0, MAX_MESSAGE_LENGTH));
     }
-  }
-
-  private async currentInstances(environment: EnvironmentConfig, origin: string): Promise<{ namespace: string; service: string }[]> {
-    const instances = await this.prisma.apiInstance.findMany({
-      where: { api: { environment: environment.name }, baseUrl: origin, namespace: { not: null }, service: { not: null } },
-      select: { name: true, namespace: true, service: true, lastSeenAt: true },
-    });
-    const scans = await lastScans(this.prisma, environment.name);
-    return instances
-      .filter((i) => isCurrent(i, environment.scanNamespaces ?? [], scans))
-      .flatMap((i) => (i.namespace === null || i.service === null ? [] : [{ namespace: i.namespace, service: i.service }]))
-      .sort((a, b) => `${a.namespace}/${a.service}`.localeCompare(`${b.namespace}/${b.service}`));
   }
 
   private async query(baseUrl: string, namespace: string, selector: Record<string, string>, startSec: number, endSec: number): Promise<Outcome> {

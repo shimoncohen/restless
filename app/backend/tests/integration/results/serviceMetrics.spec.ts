@@ -259,6 +259,17 @@ describe('service metrics', function () {
       expect(prometheus.queries).toEqual([]);
     });
 
+    it('should copy a target whose Service serves no API spec, so no scan stored it', async function () {
+      const { namespace, selector } = recorded('orders-api');
+      const target = baseUrl(SERVICE, namespace);
+      t.kube.services.set(namespace, [{ name: SERVICE, namespace, appName: undefined, baseUrls: [target], selector }]);
+      const runId = await ended({ orders: target });
+
+      await metrics.copyDue(await afterDelay(runId));
+
+      await expect(metricsOf(runId)).resolves.toMatchObject([{ status: 'ok' }]);
+    });
+
     it('should copy each target of a run on its own', async function () {
       const orders = await scanned('orders-api');
       const billing = await scanned('billing-api-5xx', 'billing-svc');
@@ -516,23 +527,13 @@ describe('service metrics', function () {
       await expect(metricsOf(runId)).resolves.toMatchObject([{ status: 'notScanned', message: 'the target URL is not valid' }]);
     });
 
-    it('should name the Services when two scanned ones share the address, instead of picking one', async function () {
+    it('should say notScanned for a port the Service does not expose, without asking Prometheus', async function () {
       const target = await scanned('orders-api');
-      await prisma.api.create({
-        data: {
-          environment: 'dev',
-          name: 'twin-api',
-          source: 'scan',
-          instances: { create: { name: 'team-b/twin', namespace: 'team-b', service: 'twin', baseUrl: target, lastSeenAt: new Date() } },
-        },
-      });
-      const runId = await ended({ orders: target });
+      const runId = await ended({ orders: `${target}:8443` });
 
       await metrics.copyDue(await afterDelay(runId));
 
-      await expect(metricsOf(runId)).resolves.toMatchObject([
-        { status: 'notScanned', message: 'more than one scanned Service has this address: team-a/orders-api-svc, team-b/twin' },
-      ]);
+      await expect(metricsOf(runId)).resolves.toMatchObject([{ status: 'notScanned', message: 'no Service in the cluster has this address' }]);
       expect(prometheus.queries).toEqual([]);
     });
 
@@ -558,13 +559,13 @@ describe('service metrics', function () {
       expect(prometheus.queries).toEqual([]);
     });
 
-    it('should say notScanned for a target URL no scan found', async function () {
+    it('should say notScanned for an address no Service in a scanned namespace has', async function () {
       await scanned('orders-api');
       const runId = await ended({ orders: 'http://other.team-a.svc.cluster.local' });
 
       await metrics.copyDue(await afterDelay(runId));
 
-      await expect(metricsOf(runId)).resolves.toMatchObject([{ status: 'notScanned', message: 'the target is not a Service found by a scan' }]);
+      await expect(metricsOf(runId)).resolves.toMatchObject([{ status: 'notScanned', message: 'no Service in the cluster has this address' }]);
     });
 
     it('should say notScanned for a manually added API, which has no Service', async function () {
@@ -580,7 +581,9 @@ describe('service metrics', function () {
 
       await metrics.copyDue(await afterDelay(runId));
 
-      await expect(metricsOf(runId)).resolves.toMatchObject([{ status: 'notScanned' }]);
+      await expect(metricsOf(runId)).resolves.toMatchObject([
+        { status: 'notScanned', message: 'the target is not a Service in a namespace this environment scans' },
+      ]);
     });
 
     it('should say notScanned when the Service is gone from the cluster or its namespace is no longer scanned', async function () {
@@ -595,8 +598,10 @@ describe('service metrics', function () {
       const unscanned = await ended({ orders: target });
       await metrics.copyDue(await afterDelay(unscanned));
 
-      await expect(metricsOf(gone)).resolves.toMatchObject([{ status: 'notScanned', message: 'the Service is no longer in the cluster' }]);
-      await expect(metricsOf(unscanned)).resolves.toMatchObject([{ status: 'notScanned', message: 'the target is not a Service found by a scan' }]);
+      await expect(metricsOf(gone)).resolves.toMatchObject([{ status: 'notScanned', message: 'no Service in the cluster has this address' }]);
+      await expect(metricsOf(unscanned)).resolves.toMatchObject([
+        { status: 'notScanned', message: 'the target is not a Service in a namespace this environment scans' },
+      ]);
     });
 
     it('should say notConfigured for an environment without a Prometheus URL', async function () {
