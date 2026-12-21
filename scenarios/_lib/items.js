@@ -17,8 +17,12 @@ const validId = (id) => typeof id === 'string' || (typeof id === 'number' && Num
 
 export function itemsFrom(answer, source) {
   const found = pathGet(answer, source.items);
-  // JSON converted from XML, as some catalogs answer, gives one record as an object and several as a list.
-  const list = found !== null && typeof found === 'object' && !Array.isArray(found) ? [found] : found;
+  const keys = source.items.split(/[.[\]]+/).filter(Boolean);
+  const parent = pathGet(answer, keys.slice(0, -1).join('.'));
+  // JSON converted from XML, as some catalogs answer, gives one record as an object, several as a list, and none as
+  // a missing key; a missing parent still means a wrong path.
+  const none = found == null && keys.length > 0 && parent !== null && typeof parent === 'object';
+  const list = none ? [] : found !== null && typeof found === 'object' && !Array.isArray(found) ? [found] : found;
   if (!Array.isArray(list)) throw new Error(`items path "${source.items}" is not a list`);
   const seen = new Set();
   const items = [];
