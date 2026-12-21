@@ -90,8 +90,8 @@ them per item.
 When a scenario's valid values live in another service (the delivery zones a zones API lists, whose
 areas decide where a stop can get a quote), the manifest declares a `source` under `sources`: the
 cataloged API it reads (`api`), a request to it (`method`, `path`, `query`, `body`) and JSON paths
-that turn the answer into items: `items` (a list; one object counts as a one-item list), `id`,
-`label` and `fields`. A path is dotted names and `[index]`, such as `data.zones[0].id`; names with
+that turn the answer into items: `items` (a list; one object counts as a one-item list, and a missing last key
+under an object, as XML converted to JSON gives for zero records, counts as no items), `id`, `label` and `fields`. A path is dotted names and `[index]`, such as `data.zones[0].id`; names with
 other characters are not supported. The answer must be JSON.
 
 A param of type `source` draws one item, evenly at random. Other params read the item drawn for the

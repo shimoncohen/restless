@@ -45,8 +45,13 @@ describe('itemsFrom', () => {
     expect(from({ id: 'only', name: 'Only', meta: { type: 'DTM' } })).toEqual({ items: [{ id: 'only', label: 'Only', fields: { type: 'DTM' } }], skipped: 0 });
   });
   it('throws a clear error when the items path is not a list', () => {
-    expect(() => itemsFrom({ data: {} }, source)).toThrow('items path "data.products" is not a list');
+    expect(() => itemsFrom({}, source)).toThrow('items path "data.products" is not a list');
+    expect(() => itemsFrom({ data: 'x' }, source)).toThrow('items path "data.products" is not a list');
     expect(() => itemsFrom({ data: { products: 'x' } }, source)).toThrow('is not a list');
+  });
+  it('reads a missing last key under an object as no items, as XML converted to JSON gives zero records', () => {
+    expect(itemsFrom({ data: {} }, source)).toEqual({ items: [], skipped: 0 });
+    expect(itemsFrom({ data: { products: null } }, source)).toEqual({ items: [], skipped: 0 });
   });
   it('returns an empty list for an empty answer list', () => {
     expect(from([])).toEqual({ items: [], skipped: 0 });
