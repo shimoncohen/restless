@@ -4,7 +4,7 @@ info:
   description: >-
     RESTless backend (AI-native API testing, load, stress and more). Starts k6
     runs as Kubernetes Jobs behind safety guards.
-  version: 0.6.1
+  version: 0.6.2
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT

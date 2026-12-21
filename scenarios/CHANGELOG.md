@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/shimoncohen/restless/compare/scenarios-v0.3.0...scenarios-v0.3.1) (2026-12-21)
+
+
+### 🐛 Bug Fixes
+
+* report an empty CSW source as listing no items ([#29](https://github.com/shimoncohen/restless/issues/29)) ([352242d](https://github.com/shimoncohen/restless/commit/352242d80dab696bcf99bdfea648e547487a4b28))
+
 ## [0.3.0](https://github.com/shimoncohen/restless/compare/scenarios-v0.2.0...scenarios-v0.3.0) (2026-12-17)
 
 
