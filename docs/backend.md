@@ -315,9 +315,13 @@ it, and its container restarts in that window. The backend copies them from the 
 Prometheus keeps data for 15 days. A backend restart loses nothing: a periodic check finds runs that ended
 and were not copied.
 
-Set `prometheusUrl` on an environment (no trailing slash) to turn it on. The target's URL must be the base URL of a
-Service found by a scan, because the backend reads that Service's pod selector and queries the pods that
-match it. A target that is not a scanned Service, such as an API added by hand, has no pods to query.
+Set `prometheusUrl` on an environment (no trailing slash) to turn it on. The target's URL must be a Service's
+in-cluster address (`http://<service>.<namespace>.svc.cluster.local[:<port>]`, or `https://`) in one of the
+environment's `scanNamespaces`, because the backend reads that Service's pod selector and queries the pods that
+match it. The port must be one the Service exposes; without one it is 80 for `http` and 443 for `https`. Unlike
+the catalog scan, the Service does not have to serve an API spec. A target at any other address (a Route, an API
+added by hand), or one whose Service is not in the cluster, has no pods to query and shows `notScanned` with the
+reason.
 
 Every pod's own numbers come from what the service publishes, so a service that publishes no
 `process_*` and `http_request_duration_seconds` metrics shows "not reported". The series are:
@@ -332,7 +336,7 @@ Every pod's own numbers come from what the service publishes, so a service that 
 | Restarts | Container restarts of the pods that published metrics in the window (one number) |
 
 Each target gets one status: `ok` (restarts alone may be missing, which the page shows as "Restarts not reported", because kube-state-metrics covers only some namespaces; limits come from it too, so they are missing then as well), `partial` (some other series not reported), `notReported` (the service
-publishes none), `notScanned` (the target is not a scanned Service), `notConfigured` (the environment has
+publishes none), `notScanned` (no Service in a scanned namespace matches the target's address and port), `notConfigured` (the environment has
 no `prometheusUrl`), `unavailable` (Prometheus could not be asked, with the reason; the page then offers
 Retry) or `pending` (not copied yet).
 

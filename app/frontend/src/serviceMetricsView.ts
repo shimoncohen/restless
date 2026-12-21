@@ -53,7 +53,7 @@ function statusText(status: TargetMetrics['status'], message: string | null): st
     case 'notReported':
       return 'The service reports no metrics, so there are none to show.';
     case 'notScanned':
-      return 'This target is not a Service found by a scan, so its pods are unknown.';
+      return `The target's pods are unknown${message ? `: ${message}` : ''}.`;
     case 'notConfigured':
       return 'This environment has no Prometheus address, so service metrics were not copied.';
     case 'unavailable':
