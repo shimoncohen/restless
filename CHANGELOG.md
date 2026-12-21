@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/shimoncohen/restless/compare/app-v0.6.0...app-v0.6.1) (2026-12-21)
+
+
+### 🐛 Bug Fixes
+
+* copy service metrics for Services that serve no API spec ([#27](https://github.com/shimoncohen/restless/issues/27)) ([355dd39](https://github.com/shimoncohen/restless/commit/355dd3967bc9684219091e93c94639f4788ea5f7)), closes [#26](https://github.com/shimoncohen/restless/issues/26)
+
 ## [0.6.0](https://github.com/shimoncohen/restless/compare/app-v0.5.0...app-v0.6.0) (2026-12-19)
 
 

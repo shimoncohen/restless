@@ -4,7 +4,7 @@ info:
   description: >-
     RESTless backend (AI-native API testing, load, stress and more). Starts k6
     runs as Kubernetes Jobs behind safety guards.
-  version: 0.6.0
+  version: 0.6.1
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -2170,11 +2170,10 @@ components:
             (restarts is then null). partial: some other series were not
             reported. notReported: the Service's pods published no metrics.
             notScanned: the target is not a Service in a namespace the
-            environment scans.
-            notConfigured: the environment has no Prometheus URL. unavailable:
-            Prometheus could not be asked, so it can be retried. pending: not
-            copied yet. notCopied: the run ended before the copy window, so no
-            copy was made.
+            environment scans. notConfigured: the environment has no Prometheus
+            URL. unavailable: Prometheus could not be asked, so it can be
+            retried. pending: not copied yet. notCopied: the run ended before
+            the copy window, so no copy was made.
         message:
           type: string
           nullable: true
