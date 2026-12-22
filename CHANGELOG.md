@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/shimoncohen/restless/compare/app-v0.6.2...app-v0.7.0) (2026-12-22)
+
+
+### 🎉 Features
+
+* find scenario targets by Service labels ([#31](https://github.com/shimoncohen/restless/issues/31)) ([cf22fbc](https://github.com/shimoncohen/restless/commit/cf22fbc20d1e2b1af93af5028af9a86de2a8b406))
+
 ## [0.6.2](https://github.com/shimoncohen/restless/compare/app-v0.6.1...app-v0.6.2) (2026-12-21)
 
 

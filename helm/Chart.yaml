@@ -4,5 +4,5 @@ description: >-
   RESTless, AI-native API testing (load, stress and more): the backend serves
   its UI and runs k6 scenarios as Kubernetes Jobs
 type: application
-version: 0.6.2
-appVersion: 0.6.2
+version: 0.7.0
+appVersion: 0.7.0
