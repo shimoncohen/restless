@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/shimoncohen/restless/compare/scenarios-v0.3.1...scenarios-v0.4.0) (2026-12-22)
+
+
+### 🎉 Features
+
+* find scenario targets by Service labels ([#31](https://github.com/shimoncohen/restless/issues/31)) ([cf22fbc](https://github.com/shimoncohen/restless/commit/cf22fbc20d1e2b1af93af5028af9a86de2a8b406))
+
 ## [0.3.1](https://github.com/shimoncohen/restless/compare/scenarios-v0.3.0...scenarios-v0.3.1) (2026-12-21)
 
 
