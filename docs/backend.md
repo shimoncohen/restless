@@ -77,6 +77,8 @@ An API can also be added by hand: by spec URL (its host must be in the environme
 GeoServer or MapProxy. Such an API has one instance, named `manual`. Its name wins over
 scanned Services with the same API name, which the scan reports as `skipped`. "Delete API" on its
 Catalog entry removes it with its instance and endpoint list; its scenario files and past runs stay.
+A Service without a spec can also be a run's target without being added: a scenario's manifest selects it by its
+labels (see [Target URLs](scenarios.md#target-urls)).
 
 Each API's status comes from the scenarios whose `service` is its name: `outdated` when one of them
 was generated from a spec version that a current instance does not run (its `specHash` differs from
@@ -253,6 +255,7 @@ TTL before the backend saw it leaves the run as `error` (`the Job is gone`).
 | `GET /environments` | The environments from the platform file, with the auth Secret's name and key but never a token |
 | `GET /scenarios` | Each valid scenario's `repo` (its scenario repo, `null` for scenarios inside the runner image), service, endpoints, write-enabled endpoints, default goals, whether it takes a request mix and the sources it reads values from |
 | `GET /environments/{environment}/scenarios/{scenario}/sources/{source}?target=<base URL>` | The `id` and `label` of the items a scenario's source gives, at most 1000, read with the manifest's request and a 10 second timeout. `400` for a target that is not an allowed host or not a URL; `404` for an unknown scenario or source; `502` with the reason when the source cannot be read |
+| `GET /environments/{environment}/scenarios/{scenario}/targets` | `{ targets, errors }`: per target of the scenario (its `service` and each source's `api`), the base URLs the run form offers, those of the catalog API's current instances first, then those of the Services its manifest's `targets` selects in `scanNamespaces` (see [Target URLs](scenarios.md#target-urls)), only on `allowedHosts`. `errors` names the namespaces whose Services could not be listed; the other URLs are still listed. `404` for an unknown environment or scenario |
 | `GET /repos` | The loaded scenario repos: `name`, `gitUrl`, `runner` (the runner version it was built for) and its `scenarios`. Empty when every scenario is inside the runner image |
 | `GET /profiles` | The load profile names |
 | `GET /environments/{environment}/apis` | The environment's APIs by name, with their instances (each with `current` and last seen), counts of current instances, their spec versions and gone instances, endpoint, scenario and missing-endpoint counts, `status` (`ok`, `outdated`, `missing`) and the newest run of their scenarios (`lastRun`) |

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Api, Environment, Run, Scenario } from './api';
-import { apiTargetOptions, buildRunRequest, emptyGoals, emptyItem, formFromRun, goalsFromForm, loadTargets, saveTargets, targetOptions, validateRunForm, withSingleTargets, withScenario, type RunForm } from './runForm';
+import type { Run, Scenario } from './api';
+import { buildRunRequest, emptyGoals, emptyItem, formFromRun, goalsFromForm, loadTargets, saveTargets, targetOptionsOf, validateRunForm, withSingleTargets, withScenario, type RunForm } from './runForm';
 
 const form = (): RunForm => ({
   environment: 'local',
@@ -174,14 +174,6 @@ describe('runForm', () => {
       expect(f.items[1]?.values).toEqual({});
       expect(f.targets['zones-api']).toBe('http://catalog.test');
     });
-
-    it('should offer the instances of the source API on allowed hosts, like a target', () => {
-      const environment = { name: 'dev', allowedHosts: ['catalog.svc'] } as Environment;
-      const apis = [{ name: 'zones-api', instances: [{ baseUrl: 'http://catalog.svc', current: true }, { baseUrl: 'http://x.svc', current: true }] }] as unknown as Api[];
-
-      expect(apiTargetOptions('zones-api', apis, environment)).toEqual(['http://catalog.svc']);
-      expect(apiTargetOptions('missing', apis, environment)).toEqual([]);
-    });
   });
 
   describe('withSingleTargets', () => {
@@ -227,21 +219,24 @@ describe('runForm', () => {
     expect(formFromRun(run).items[0]).toMatchObject({ duration, durationUnit });
   });
 
-  describe('targetOptions', () => {
-    const environment = { name: 'dev', allowedHosts: ['a.svc', 'b.svc'] } as Environment;
-    const instance = (baseUrl: string, current = true) => ({ baseUrl, current });
-    const apis = [
-      { name: 'deliveries', instances: [instance('http://a.svc'), instance('http://blocked.svc'), instance('http://b.svc', false), instance('http://a.svc')] },
-      { name: 'other', instances: [instance('http://b.svc')] },
-    ] as unknown as Api[];
+  describe('targetOptionsOf', () => {
+    const scenarios = [
+      { name: 'deliveries', service: 'deliveries-api', sources: [{ name: 'zones', api: 'zones-api', params: [] }] },
+      { name: 'stock', service: 'stock-api', sources: [{ name: 'zones', api: 'zones-api', params: [] }] },
+    ];
 
-    it("should offer the scenario's API instances on allowed hosts, current ones only, each once", () => {
-      expect(targetOptions({ service: 'deliveries' }, apis, environment)).toEqual(['http://a.svc']);
+    it("should key a scenario's options by its name and a source's by its API, merging the API's options of every scenario", () => {
+      const found = {
+        deliveries: { targets: { 'deliveries-api': ['http://a.svc'], 'zones-api': ['http://z.svc'] }, errors: [] },
+        stock: { targets: { 'stock-api': [], 'zones-api': ['http://z.svc', 'http://y.svc'] }, errors: [] },
+      };
+
+      expect(targetOptionsOf(scenarios, found)).toEqual({ deliveries: ['http://a.svc'], stock: [], 'zones-api': ['http://z.svc', 'http://y.svc'] });
     });
 
-    it('should offer nothing for a scenario whose API is not in the catalog', () => {
-      expect(targetOptions({ service: 'missing' }, apis, environment)).toEqual([]);
-      expect(targetOptions(undefined, apis, environment)).toEqual([]);
+    it('should offer nothing for a scenario it has no answer for, or one it does not know', () => {
+      expect(targetOptionsOf(scenarios, {})).toEqual({});
+      expect(targetOptionsOf([], { deliveries: { targets: { 'deliveries-api': ['http://a.svc'] }, errors: [] } })).toEqual({});
     });
   });
 

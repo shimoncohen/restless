@@ -37,6 +37,19 @@ describe('checkManifest', () => {
     expect(checkManifest('orders', valid, files)).toEqual([]);
   });
 
+  it('accepts targets for the service and a source api, and rejects any other name or a selector without labels', () => {
+    const sources = { zones: { api: 'catalog-api', path: '/zones', items: 'items', id: 'id' } };
+    const selector = { labels: { 'app.kubernetes.io/name': 'nginx' }, name: '*catalog-nginx*' };
+    expect(checkManifest('orders', { ...valid, sources, targets: { 'orders-api': selector, 'catalog-api': selector } }, files)).toEqual([]);
+    expect(checkManifest('orders', { ...valid, targets: { 'my-catalog': selector } }, files)).toEqual([
+      'orders/manifest.yaml: targets "my-catalog" is neither the service nor the api of a source',
+    ]);
+    expect(checkManifest('orders', { ...valid, targets: { 'orders-api': { labels: {} } } }, files)).toEqual([
+      expect.stringMatching(/^orders\/manifest\.yaml: \/targets\/orders-api\/labels /),
+    ]);
+    expect(checkManifest('orders', { ...valid, targets: { 'orders-api': { ...selector, port: 80 } } }, files).length).toBeGreaterThan(0);
+  });
+
   it('reports schema errors with the file path', () => {
     const problems = checkManifest('orders', { ...valid, goals: { p95Ms: -1 } }, files);
     expect(problems[0]).toMatch(/^orders\/manifest\.yaml: \/goals\/p95Ms/);

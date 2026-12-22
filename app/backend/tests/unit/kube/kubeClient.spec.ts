@@ -163,7 +163,7 @@ describe('K8sKubeClient', () => {
     expect(core.listNamespacedPod).toHaveBeenCalledWith({ namespace: NAMESPACE, labelSelector: 'restless/run-id=a' });
   });
 
-  it('should list the Services of any namespace with their app name label and a base URL per TCP port, http ports first, without ExternalName ones', async () => {
+  it('should list the Services of any namespace with their labels, app name label and a base URL per TCP port, http ports first, without ExternalName ones', async () => {
     const { core, client } = stubs();
     core.listNamespacedService.mockResolvedValueOnce({
       items: [
@@ -191,6 +191,7 @@ describe('K8sKubeClient', () => {
         appName: 'orders-api',
         baseUrls: ['http://main-orders-api.team-a.svc.cluster.local', 'http://main-orders-api.team-a.svc.cluster.local:9090'],
         selector: { 'app.kubernetes.io/name': 'orders-api', 'app.kubernetes.io/instance': 'main' },
+        labels: { 'app.kubernetes.io/name': 'orders-api' },
       },
       {
         name: 'gateway',
@@ -198,8 +199,9 @@ describe('K8sKubeClient', () => {
         appName: undefined,
         baseUrls: ['https://gateway.team-a.svc.cluster.local:8443', 'https://gateway.team-a.svc.cluster.local'],
         selector: {},
+        labels: {},
       },
-      { name: 'portless', namespace: 'team-a', appName: undefined, baseUrls: [], selector: {} },
+      { name: 'portless', namespace: 'team-a', appName: undefined, baseUrls: [], selector: {}, labels: {} },
     ]);
     expect(core.listNamespacedService).toHaveBeenCalledWith({ namespace: 'team-a' });
   });

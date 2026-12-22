@@ -50,6 +50,24 @@
       "description": "Names are letters, digits and underscores: they become k6 metric names.",
       "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
       "additionalProperties": { "$ref": "#/definitions/source" }
+    },
+    "targets": {
+      "type": "object",
+      "description": "Keys are the service or a source's api: the Kubernetes Services whose base URLs the run form offers for it.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["labels"],
+        "properties": {
+          "labels": {
+            "type": "object",
+            "minProperties": 1,
+            "description": "The Service has each of these labels with this exact value.",
+            "additionalProperties": { "type": "string" }
+          },
+          "name": { "type": "string", "minLength": 1, "description": "The whole Service name fits this pattern, where * matches any text." }
+        }
+      }
     }
   },
   "if": { "properties": { "source": { "const": "openapi" } } },

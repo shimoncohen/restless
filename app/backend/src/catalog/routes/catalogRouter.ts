@@ -10,6 +10,7 @@ const catalogRouterFactory: FactoryFunction<Router> = (dependencyContainer) => {
   router.get('/scenarios', controller.listScenarios);
   router.get('/repos', controller.listRepos);
   router.get('/environments/:environment/scenarios/:scenario/sources/:source', controller.listSourceItems);
+  router.get('/environments/:environment/scenarios/:scenario/targets', controller.listScenarioTargets);
   router.get('/profiles', controller.listProfiles);
   router.get('/environments/:environment/apis', controller.listApis);
   router.post('/environments/:environment/apis', controller.addApi);

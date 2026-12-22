@@ -12,7 +12,6 @@ import { sourceItemsCache } from '../sourceCache';
 import { previewLoad, type Preview } from '../profilePreview';
 import {
   DURATION_UNITS,
-  apiTargetOptions,
   buildRunRequest,
   durationSecOf,
   emptyGoals,
@@ -22,7 +21,7 @@ import {
   saveStartedBy,
   saveTargets,
   sourceApisOf,
-  targetOptions,
+  targetOptionsOf,
   validateRunForm,
   withSingleTargets,
   withScenario,
@@ -362,17 +361,18 @@ export function NewRun() {
   const effective: RunForm = { ...form, environment: environment?.name ?? form.environment };
   const usedScenarios = [...new Set(form.items.map((i) => i.scenario).filter((s) => s !== ''))];
   const sourceApis = sourceApisOf(form, scenarios.data ?? []);
-  const apis = useLoad(() => (environment ? api.listApis(environment.name) : Promise.resolve([])), `apis:${environment?.name ?? ''}`);
+  const found = useLoad(
+    async () =>
+      Object.fromEntries(environment ? await Promise.all(usedScenarios.map(async (name) => [name, await api.scenarioTargets(environment.name, name)] as const)) : []),
+    `targets:${environment?.name ?? ''}|${usedScenarios.join(',')}`
+  );
+  const targetOptions = targetOptionsOf(scenarios.data ?? [], found.data ?? {});
   const preview = previewLoad(form.items.map((i) => ({ profile: i.profile, rate: Number(i.rate), durationSec: durationSecOf(i) })));
   const checks = preStartChecks(environment, usedScenarios, form.targets, preview?.peak);
 
   useEffect(() => {
-    if (!environment || apis.data === undefined) return;
-    const options = Object.fromEntries([
-      ...usedScenarios.map((name) => [name, targetOptions(scenarios.data?.find((s) => s.name === name), apis.data ?? [], environment)]),
-      ...sourceApis.map((name) => [name, apiTargetOptions(name, apis.data ?? [], environment)]),
-    ]);
-    const targets = withSingleTargets(form.targets, options);
+    if (!environment || found.data === undefined) return;
+    const targets = withSingleTargets(form.targets, targetOptions);
     if (targets !== form.targets) setForm({ ...form, targets });
   });
 
@@ -502,7 +502,7 @@ export function NewRun() {
             <Box sx={{ mt: 2 }}>
               <Typography variant="h3">Targets</Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
-                The base URL each scenario sends its requests to, and the API it reads its values from, if any. Pick one the catalog found for the scenario&apos;s API, or type one on the environment&apos;s allowed hosts. The last value you used is remembered in this browser.
+                The base URL each scenario sends its requests to, and the API it reads its values from, if any. Pick one the catalog or the scenario&apos;s target selectors found, or type one on the environment&apos;s allowed hosts. The last value you used is remembered in this browser.
               </Typography>
               {usedScenarios.map((name, index) => (
                 <Field key={name} id={`target-${index}`} label={`Target URL for ${name}`}>
@@ -511,7 +511,7 @@ export function NewRun() {
                     fullWidth
                     size="small"
                     id={`target-${index}`}
-                    options={environment ? targetOptions(scenarios.data?.find((s) => s.name === name), apis.data ?? [], environment) : []}
+                    options={targetOptions[name] ?? []}
                     inputValue={form.targets[name] ?? ''}
                     onInputChange={(_, value) => setForm({ ...form, targets: { ...form.targets, [name]: value } })}
                     renderInput={(params) => <TextField {...params} placeholder="https://service.example.com" />}
@@ -525,7 +525,7 @@ export function NewRun() {
                     fullWidth
                     size="small"
                     id={`source-target-${index}`}
-                    options={environment ? apiTargetOptions(name, apis.data ?? [], environment) : []}
+                    options={targetOptions[name] ?? []}
                     inputValue={form.targets[name] ?? ''}
                     onInputChange={(_, value) => setForm({ ...form, targets: { ...form.targets, [name]: value } })}
                     renderInput={(params) => <TextField {...params} placeholder="https://service.example.com" />}

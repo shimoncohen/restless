@@ -171,6 +171,29 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  '/environments/{environment}/scenarios/{scenario}/targets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        environment: components['parameters']['environment'];
+        scenario: components['schemas']['resourceName'];
+      };
+      cookie?: never;
+    };
+    /**
+     * lists the base URLs a run can send each target of a scenario to
+     * @description For the scenario's service and each API its sources read: the base URLs of the current instances of the catalog API of that name, then those of the Services in the environment's scan namespaces that the manifest's targets entry selects. Only URLs on the environment's allowed hosts are listed.
+     */
+    get: operations['listScenarioTargets'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/profiles': {
     parameters: {
       query?: never;
@@ -722,6 +745,14 @@ export type components = {
       specUrl?: string;
       /** @description the contents of a spec file, JSON or YAML; at most one of specUrl and specText */
       specText?: string;
+    };
+    scenarioTargets: {
+      /** @description by target name, the base URLs in order, the catalog's first */
+      targets: {
+        [key: string]: string[];
+      };
+      /** @description namespaces whose Services could not be listed, with the Kubernetes message; the URLs from the other namespaces and the catalog are still listed */
+      errors: string[];
     };
     scanResult: {
       /** @description one per instance, by API then instance name; a Service becomes an instance only once its spec loads, named from its app name label (or Service name) and the spec's info.title */
@@ -1371,6 +1402,31 @@ export interface operations {
           'application/json': components['schemas']['error'];
         };
       };
+    };
+  };
+  listScenarioTargets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        environment: components['parameters']['environment'];
+        scenario: components['schemas']['resourceName'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['scenarioTargets'];
+        };
+      };
+      400: components['responses']['badRequest'];
+      404: components['responses']['notFound'];
     };
   };
   listProfiles: {

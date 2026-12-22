@@ -274,4 +274,32 @@ describe('ScenarioSource', () => {
     expect(source.manifests.map((m) => m.name)).toEqual(repoNames);
     expect(source.problems).toEqual(['other/manifest.yaml: name "httpbin" must match the folder name']);
   });
+
+  it('should keep a manifest whose targets name its service and a source api, and report one naming anything else', async () => {
+    const dir = copyScenarios();
+    const manifest = readFileSync(path.join(dir, 'httpbin/manifest.yaml'), 'utf8');
+    const selector = '\n    labels:\n      app.kubernetes.io/name: my-gateway\n    name: "*gateway*"\n';
+    cpSync(path.join(dir, 'httpbin'), path.join(dir, 'other'), { recursive: true });
+    writeFileSync(path.join(dir, 'httpbin/manifest.yaml'), `${manifest}\ntargets:\n  go-httpbin:${selector}`);
+    writeFileSync(path.join(dir, 'other/manifest.yaml'), `${manifest.replace('name: httpbin', 'name: other')}\ntargets:\n  my-catalog:${selector}`);
+
+    const source = await ScenarioSource.load(dir);
+
+    expect(source.manifests.find((m) => m.name === 'httpbin')?.targets).toEqual({
+      'go-httpbin': { labels: { 'app.kubernetes.io/name': 'my-gateway' }, name: '*gateway*' },
+    });
+    expect(source.manifests.map((m) => m.name)).toEqual(repoNames);
+    expect(source.problems).toEqual(['other/manifest.yaml: targets "my-catalog" is neither the service nor the api of a source']);
+  });
+
+  it('should report a target selector without labels', async () => {
+    const dir = copyScenarios();
+    const file = path.join(dir, 'httpbin/manifest.yaml');
+    writeFileSync(file, `${readFileSync(file, 'utf8')}\ntargets:\n  go-httpbin:\n    labels: {}\n`);
+
+    const source = await ScenarioSource.load(dir);
+
+    expect(source.manifests.map((m) => m.name)).not.toContain('httpbin');
+    expect(source.problems).toEqual([expect.stringMatching(/^httpbin\/manifest.yaml: \/targets\/go-httpbin\/labels /) as string]);
+  });
 });

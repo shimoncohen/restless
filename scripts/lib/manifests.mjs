@@ -36,6 +36,10 @@ export function checkManifest(name, manifest, files) {
     if (!endpoints.has(w)) problems.push(`${file}: writeEnabled "${w}" is not in endpoints`);
     else if (READ_METHODS.has(w.split(' ')[0])) problems.push(`${file}: writeEnabled "${w}" is a read, not a write`);
   }
+  const targetNames = new Set([manifest.service, ...Object.values(manifest.sources ?? {}).map((s) => s.api)]);
+  for (const key of Object.keys(manifest.targets ?? {})) {
+    if (!targetNames.has(key)) problems.push(`${file}: targets "${key}" is neither the service nor the api of a source`);
+  }
   const p95 = manifest.goals?.p95Ms;
   if (p95 !== undefined && manifest.expectedLatencyMs !== undefined && p95 < manifest.expectedLatencyMs) {
     problems.push(

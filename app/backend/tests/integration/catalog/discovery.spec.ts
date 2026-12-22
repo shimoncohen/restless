@@ -62,6 +62,7 @@ const service = (namespace: string, name: string, appName: string | undefined, b
   appName,
   baseUrls: [base],
   selector: {},
+  labels: {},
 });
 
 describe('discovery', function () {
