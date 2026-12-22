@@ -1,4 +1,4 @@
-import type { Api, Environment, Goals, Run, RunItem, RunRequest, Scenario } from './api';
+import type { Goals, Run, RunItem, RunRequest, Scenario, ScenarioTargets } from './api';
 
 type Mix = NonNullable<RunItem['mix']>;
 
@@ -51,20 +51,17 @@ function durationToForm(seconds: number): Pick<ItemForm, 'duration' | 'durationU
   return { duration: String(seconds / DURATION_UNITS[unit]), durationUnit: unit };
 }
 
-export function apiTargetOptions(apiName: string | undefined, apis: Api[], environment: Pick<Environment, 'allowedHosts'>): string[] {
-  const api = apiName === undefined ? undefined : apis.find((a) => a.name === apiName);
-  const urls = (api?.instances ?? []).filter((i) => i.current).map((i) => i.baseUrl);
-  return [...new Set(urls)].filter((url) => {
-    try {
-      return environment.allowedHosts.includes(new URL(url).hostname);
-    } catch {
-      return false;
-    }
-  });
+// A scenario's target is keyed by the scenario's name, a source's by its API, which several scenarios may read.
+export function targetOptionsOf(scenarios: Pick<Scenario, 'name' | 'service' | 'sources'>[], found: Record<string, ScenarioTargets>): Record<string, string[]> {
+  const options: Record<string, string[]> = {};
+  for (const [name, { targets }] of Object.entries(found)) {
+    const scenario = scenarios.find((s) => s.name === name);
+    if (!scenario) continue;
+    options[name] = targets[scenario.service] ?? [];
+    for (const { api } of scenario.sources) options[api] = [...new Set([...(options[api] ?? []), ...(targets[api] ?? [])])];
+  }
+  return options;
 }
-
-export const targetOptions = (scenario: Pick<Scenario, 'service'> | undefined, apis: Api[], environment: Pick<Environment, 'allowedHosts'>): string[] =>
-  apiTargetOptions(scenario?.service, apis, environment);
 
 // Only an unset target is filled: a cleared field holds '' and stays empty.
 export function withSingleTargets(targets: Record<string, string>, optionsByName: Record<string, string[]>): Record<string, string> {

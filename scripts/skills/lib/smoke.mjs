@@ -1,5 +1,5 @@
 import { TARGET_VALID } from '../../../scenarios/_lib/sampling.js';
-import { getApi, defaultTarget } from './backend.mjs';
+import { scenarioTargets } from './backend.mjs';
 
 export const SMOKE = { profile: 'smoke', rate: 1, durationSec: 30 };
 export const SMOKE_ENVIRONMENTS = ['dev', 'local'];
@@ -18,26 +18,31 @@ export function smokeItems({ scenarios, suite }) {
   return names.map((scenario) => ({ scenario, ...SMOKE }));
 }
 
-/** Base URL per scenario and per API its sources read: --target first, else the catalog's default instance of the manifest's service or that API. */
 export async function resolveTargets(client, env, manifests, overrides = {}) {
   const targets = {};
   const missing = [];
-  const wanted = manifests.flatMap((m) => [[m.name, m.service], ...Object.values(m.sources ?? {}).map((s) => [s.api, s.api])]);
-  for (const [name, api] of wanted) {
-    if (targets[name] || missing.includes(name)) continue;
-    let url = overrides[name];
-    if (url === undefined) {
-      try {
-        url = defaultTarget(await getApi(client, env, api));
-      } catch (err) {
-        if (!/: 404 /.test(err.message)) throw err;
+  const errors = new Set();
+  for (const m of manifests) {
+    let found;
+    for (const [name, target] of [[m.name, m.service], ...Object.values(m.sources ?? {}).map((s) => [s.api, s.api])]) {
+      if (targets[name] || missing.includes(name)) continue;
+      let url = overrides[name];
+      if (url === undefined) {
+        if (found === undefined) {
+          found = await scenarioTargets(client, env, m.name);
+          found.errors.forEach((e) => errors.add(e));
+        }
+        url = found.targets[target]?.[0];
       }
+      if (url === undefined) missing.push(name);
+      else targets[name] = url;
     }
-    if (url === undefined) missing.push(name);
-    else targets[name] = url;
   }
   if (missing.length > 0) {
-    throw new Error(`no target for ${missing.join(', ')}: the catalog of "${env}" has no current instance of its service; pass --target <scenario or API>=<url>`);
+    const why = errors.size > 0 ? ` (${[...errors].join('; ')})` : '';
+    throw new Error(
+      `no target for ${missing.join(', ')}: "${env}" has no catalog instance or selected Service for it${why}; pass --target <scenario or API>=<url>`,
+    );
   }
   return targets;
 }

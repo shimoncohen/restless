@@ -110,6 +110,14 @@ describe('api', () => {
     expect(fetchFn.mock.calls[0]?.[0]).toBe('/environments/dev/scenarios/deliveries/sources/zones?target=http%3A%2F%2Fcatalog.test%3A8080%2Fx');
   });
 
+  it("should read a scenario's targets, encoding the environment and the scenario", async () => {
+    const fetchFn = vi.fn((_path: string, _init?: RequestInit) => Promise.resolve(json(200, { targets: { gateway: ['http://gw.test'] }, errors: [] })));
+
+    await expect(createApi(fetchFn).scenarioTargets('my env', 'gateway-items')).resolves.toEqual({ targets: { gateway: ['http://gw.test'] }, errors: [] });
+
+    expect(fetchFn.mock.calls[0]?.[0]).toBe('/environments/my%20env/scenarios/gateway-items/targets');
+  });
+
   it('should throw the reason when a source cannot be listed', async () => {
     const api = createApi(vi.fn(() => Promise.resolve(json(502, { message: 'source "zones" cannot be read: no answer within 10000 ms' }))));
 

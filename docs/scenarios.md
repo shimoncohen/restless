@@ -10,6 +10,7 @@ live in scenario repos; see [Your first scenario repo](../README.md#your-first-s
   - [Flows from browser recordings](#flows-from-browser-recordings)
   - [Random values, samplers and the request mix](#random-values-samplers-and-the-request-mix)
   - [Values from another service](#values-from-another-service)
+  - [Target URLs](#target-urls)
 - [Run configs](#run-configs)
 - [Profiles and goals](#profiles-and-goals)
 - [Checks](#checks)
@@ -137,10 +138,42 @@ generated from a spec records in its manifest the `specHash` that
 `GET /environments/{environment}/apis/{api}/spec` returned with the spec; once any instance of the
 API runs another spec, the catalog shows the scenario as outdated.
 
+### Target URLs
+
+The run form and the smoke-run skill offer each target the base URLs of the current instances of the catalog API
+with its name. The scan catalogs only Services that serve a spec, so for a service without one (a plain gateway, a
+catalog server) the manifest can select its Kubernetes Services under `targets`, keyed by the manifest's `service`
+or a source's `api`:
+
+```yaml
+service: my-gateway
+targets:
+  my-gateway:
+    labels:
+      app.kubernetes.io/name: my-gateway
+  my-catalog:
+    labels:
+      app.kubernetes.io/name: nginx
+    name: "*catalog-nginx*"
+```
+
+Each entry takes `labels`, required and with at least one label, and an optional `name`; any other key fails the
+manifest. A Service is selected when it has every listed label with exactly that value and, when `name` is set, its
+whole name fits the pattern. The pattern is case-sensitive, `*` matches any text including none, and every other
+character matches only itself.
+
+The selected Services of the environment's `scanNamespaces` add their base URLs after the catalog's, one per TCP port
+with ports named `http` or `https` first. Only URLs on the environment's `allowedHosts` are offered. Without a
+`targets` entry, a target is offered only the catalog's URLs, as before. The run form fills in a target that is
+offered exactly one URL and has no value yet; otherwise it lists the URLs to pick from, or the URL is typed.
+
+A `targets` key that is neither the `service` nor a source's `api` fails the manifest: `npm run scenarios:verify`
+reports it, and the backend skips the scenario with a warning.
+
 ## Run configs
 
-A run config is JSON passed to k6 as `RESTLESS_RUN`; see `examples/`. `targets` maps each scenario to an
-http(s) base URL, `safety` sets the abort limits (`errorRate` from 0 to 1, `p99Ms`), judged on the load's requests
+A run config is JSON passed to k6 as `RESTLESS_RUN`; see `examples/`. `targets` maps each scenario's name,
+and each source's `api`, to an http(s) base URL (unlike a manifest's `targets`, which selects Services), `safety` sets the abort limits (`errorRate` from 0 to 1, `p99Ms`), judged on the load's requests
 only (not setup's).
 
 The `p99Ms` limit is judged per item and skips `load` items: those run for their planned duration at the

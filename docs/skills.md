@@ -45,8 +45,11 @@ The deterministic steps are scripts, each with tests in `tests/`:
 - `node scripts/skills/spec-diff.mjs <old> <new> [--manifest <file>] [--markdown]`: added, removed and
   changed endpoints between two specs, following `$ref`s.
 - `node scripts/skills/smoke-run.mjs --scenario <name>... | --suite <name> [--target <scenario or API>=<url>]`:
-  starts a smoke run, waits for it, and exits 0 only when it passed. The target is the catalog's
-  first current instance of the manifest's `service` unless `--target` names one.
+  starts a smoke run, waits for it, and exits 0 only when it passed. A scenario's target is the first base URL the
+  backend lists for the manifest's `service`, and a source's the first it lists for the source's `api` (see
+  [Target URLs](scenarios.md#target-urls)). `--target` overrides one, keyed by the scenario's name or the source's
+  `api`; its URL need not be one the backend lists, but the run is refused when its host is not on the environment's
+  `allowedHosts`.
 - `node scripts/skills/changed.mjs [--base <ref>]`: the scenarios, suites and profiles a branch
   changed. It refuses a base that starts with `-`.
 - `node scripts/skills/har.mjs <file.har> [<base URL>]`: the endpoints of a HAR recording, leaving out

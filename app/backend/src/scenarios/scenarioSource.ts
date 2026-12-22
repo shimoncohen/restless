@@ -33,12 +33,18 @@ interface SourceItem {
   label: string;
 }
 
+interface TargetSelector {
+  labels: Record<string, string>;
+  name?: string;
+}
+
 interface Manifest {
   name: string;
   service: string;
   specHash?: string;
   params?: Record<string, { type: string; source?: string; within?: string; from?: string }>;
   sources?: Record<string, SourceDef>;
+  targets?: Record<string, TargetSelector>;
   endpoints: { method: string; path: string }[];
   writeEnabled?: string[];
   memoryPerVuMi?: number;
@@ -171,6 +177,16 @@ const loadError = (dir: string, file: string, reason: string): Error => new Erro
 
 const messageOf = (error: unknown): string => (error as Error).message;
 
+const targetNamesOf = (manifest: Manifest): string[] => [
+  ...new Set([manifest.service, ...Object.values(manifest.sources ?? {}).map((source) => source.api)]),
+];
+
+// Same wording as scripts/lib/manifests.mjs, so scenarios:verify reports the problem once.
+const unknownTargets = (manifest: Manifest): string[] =>
+  Object.keys(manifest.targets ?? {})
+    .filter((key) => !targetNamesOf(manifest).includes(key))
+    .map((key) => `${manifest.name}/manifest.yaml: targets "${key}" is neither the service nor the api of a source`);
+
 async function importFrom<T>(dir: string, file: string): Promise<T> {
   try {
     return (await import(pathToFileURL(join(dir, file)).href)) as T;
@@ -253,6 +269,8 @@ class ScenarioSource {
         problems.push(`${name}/manifest.yaml: ${(validate.errors ?? []).map((e) => `${e.instancePath || '/'} ${e.message ?? ''}`).join('; ')}`);
       } else if (manifest.name !== name) {
         problems.push(`${name}/manifest.yaml: name "${manifest.name}" must match the folder name`);
+      } else if (unknownTargets(manifest).length > 0) {
+        problems.push(...unknownTargets(manifest));
       } else {
         manifests.push(manifest);
       }
@@ -328,8 +346,9 @@ class ScenarioSource {
   }
 }
 
-export { ScenarioSource };
+export { ScenarioSource, targetNamesOf };
 export type {
+  TargetSelector,
   Mix,
   Goals,
   SourceDef,

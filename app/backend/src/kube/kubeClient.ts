@@ -42,6 +42,7 @@ interface ServiceTarget {
   baseUrls: string[];
   /** The pod label selector of the Service; empty when it selects no pods. */
   selector: Record<string, string>;
+  labels: Record<string, string>;
 }
 
 /** The Kubernetes calls the runner makes, all in the run namespace, and the Service listing of discovery. */
@@ -98,7 +99,8 @@ function toServiceTarget(svc: V1Service): ServiceTarget {
     .map(
       (p) => new URL(`${p.port === HTTPS_PORT || p.name === 'https' ? 'https' : 'http'}://${name}.${namespace}.svc.cluster.local:${p.port}`).origin
     );
-  return { name, namespace, appName: svc.metadata?.labels?.[APP_NAME_LABEL], baseUrls, selector: svc.spec?.selector ?? {} };
+  const labels = svc.metadata?.labels ?? {};
+  return { name, namespace, appName: labels[APP_NAME_LABEL], baseUrls, selector: svc.spec?.selector ?? {}, labels };
 }
 
 /** ApiException's own message holds the whole response body and headers; this keeps the Kubernetes Status message. */

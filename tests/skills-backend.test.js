@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { backendClient, listApis, listRepos, getSpec, defaultTarget } from '../scripts/skills/lib/backend.mjs';
+import { backendClient, listApis, listRepos, getSpec, scenarioTargets } from '../scripts/skills/lib/backend.mjs';
 import { specHash } from '../scripts/lib/spec.mjs';
 import { fakeBackend } from './helpers/fakeBackend.js';
 
@@ -74,16 +74,10 @@ describe('getSpec', () => {
   });
 });
 
-describe('defaultTarget', () => {
-  it('takes the first current instance by name', () => {
-    const api = {
-      instances: [
-        { name: 'team-b/pets', current: true, baseUrl: 'http://b' },
-        { name: 'team-a/pets', current: false, baseUrl: 'http://gone' },
-        { name: 'team-c/pets', current: true, baseUrl: 'http://c' },
-      ],
-    };
-    expect(defaultTarget(api)).toBe('http://b');
-    expect(defaultTarget({ instances: [] })).toBeUndefined();
+describe('scenarioTargets', () => {
+  it("reads the scenario's targets in the environment, encoding both names", async () => {
+    const { client, calls } = fakeBackend({ 'GET /environments/my%20env/scenarios/pets/targets': [200, { targets: { petstore: ['http://a'] }, errors: [] }] });
+    await expect(scenarioTargets(client, 'my env', 'pets')).resolves.toEqual({ targets: { petstore: ['http://a'] }, errors: [] });
+    expect(calls.map((c) => c.key)).toEqual(['GET /environments/my%20env/scenarios/pets/targets']);
   });
 });

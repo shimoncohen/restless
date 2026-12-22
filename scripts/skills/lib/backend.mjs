@@ -57,10 +57,4 @@ export async function getSpec(client, env, api, instance) {
   return body;
 }
 
-/** The base URL of the API's first current instance by name, the one a smoke run targets by default. */
-export function defaultTarget(api) {
-  return api.instances
-    .filter((i) => i.current)
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .map((i) => i.baseUrl)[0];
-}
+export const scenarioTargets = (client, env, scenario) => client.get(`/environments/${enc(env)}/scenarios/${enc(scenario)}/targets`);

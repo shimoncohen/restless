@@ -40,22 +40,24 @@ describe('resolveTargets', () => {
     { name: 'pets-writes', service: 'petstore' },
     { name: 'echo', service: 'go-httpbin' },
   ];
+  const found = (targets, errors = []) => [200, { targets, errors }];
 
-  it('uses --target first, then the catalog instance of the service', async () => {
-    const { client } = fakeBackend({
-      'GET /environments/dev/apis/petstore': [200, { instances: [{ name: 'team-a/petstore', current: true, baseUrl: 'http://pets.test' }] }],
+  it('uses --target first, then the first URL the backend lists for the service', async () => {
+    const { client, calls } = fakeBackend({
+      'GET /environments/dev/scenarios/pets/targets': found({ petstore: ['http://pets.test', 'http://pets-2.test'] }),
+      'GET /environments/dev/scenarios/pets-writes/targets': found({ petstore: ['http://pets.test'] }),
     });
     expect(await resolveTargets(client, 'dev', manifests, { echo: 'http://echo.test' })).toEqual({
       pets: 'http://pets.test',
       'pets-writes': 'http://pets.test',
       echo: 'http://echo.test',
     });
+    expect(calls.map((c) => c.key)).not.toContain('GET /environments/dev/scenarios/echo/targets');
   });
 
-  it("also resolves the API of each scenario's source, by its own override or its catalog instance", async () => {
+  it("also resolves the API of each scenario's source, by its own override or the backend's list", async () => {
     const { client } = fakeBackend({
-      'GET /environments/dev/apis/products-api': [200, { instances: [{ name: 'products-api', current: true, baseUrl: 'http://products.test' }] }],
-      'GET /environments/dev/apis/catalog-source': [200, { instances: [{ name: 'manual', current: true, baseUrl: 'http://catalog.test' }] }],
+      'GET /environments/dev/scenarios/products/targets': found({ 'products-api': ['http://products.test'], 'catalog-source': ['http://catalog.test'], zones: [] }),
     });
     const scenarios = [{ name: 'products', service: 'products-api', sources: { products: { api: 'catalog-source' }, zones: { api: 'zones' } } }];
 
@@ -66,24 +68,23 @@ describe('resolveTargets', () => {
     });
   });
 
-  it('names a source API without a target like a scenario', async () => {
+  it('names a source API without a target like a scenario, with the reasons the backend gave', async () => {
     const { client } = fakeBackend({
-      'GET /environments/dev/apis/products-api': [200, { instances: [{ name: 'products-api', current: true, baseUrl: 'http://products.test' }] }],
-      'GET /environments/dev/apis/catalog-source': [404, { message: 'not found' }],
+      'GET /environments/dev/scenarios/products/targets': found({ 'products-api': ['http://products.test'], 'catalog-source': [] }, ['cannot list the Services of namespace team-b: HTTP 403']),
     });
 
     await expect(resolveTargets(client, 'dev', [{ name: 'products', service: 'products-api', sources: { products: { api: 'catalog-source' } } }])).rejects.toThrow(
-      /^no target for catalog-source: .*pass --target <scenario or API>=<url>$/,
+      /^no target for catalog-source: .*\(cannot list the Services of namespace team-b: HTTP 403\); pass --target <scenario or API>=<url>$/,
     );
   });
 
   it('names every scenario without a target', async () => {
-    const { client } = fakeBackend({ 'GET /environments/dev/apis/petstore': [200, { instances: [] }] });
+    const { client } = fakeBackend(Object.fromEntries(manifests.map((m) => [`GET /environments/dev/scenarios/${m.name}/targets`, found({ [m.service]: [] })])));
     await expect(resolveTargets(client, 'dev', manifests)).rejects.toThrow(/^no target for pets, pets-writes, echo: .* pass --target <scenario or API>=<url>$/);
   });
 
-  it('passes on errors other than a missing API', async () => {
-    const { client } = fakeBackend({ 'GET /environments/dev/apis/petstore': [500, { message: 'db down' }] });
+  it('passes on errors', async () => {
+    const { client } = fakeBackend({ 'GET /environments/dev/scenarios/pets/targets': [500, { message: 'db down' }] });
     await expect(resolveTargets(client, 'dev', manifests)).rejects.toThrow(/500 db down/);
   });
 });
@@ -156,7 +157,7 @@ describe('runSmoke', () => {
   const routes = (states) => ({
     'GET /environments': [200, envs],
     'GET /scenarios': [200, [{ name: 'httpbin-get' }]],
-    'GET /environments/local/apis/go-httpbin': [200, { instances: [{ name: 'manual', current: true, baseUrl: 'http://httpbin.test' }] }],
+    'GET /environments/local/scenarios/httpbin-get/targets': [200, { targets: { 'go-httpbin': ['http://httpbin.test'] }, errors: [] }],
     'POST /runs': [201, { id: 'r1', state: 'starting' }],
     'GET /runs/r1': () => [200, { id: 'r1', state: states.shift(), verdict: 'passed', reason: null }],
     'GET /runs/r1/results': [200, { verdict: 'passed', incomplete: false, results: [{ item: 0, goals: [{ goal: 'p95Ms', target: 200, actual: 1, ok: true }] }] }],

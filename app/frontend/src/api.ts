@@ -10,6 +10,7 @@ export type GoalName = keyof Goals;
 export type Scenario = Schemas['scenario'];
 export type ScenarioRepo = Schemas['scenarioRepo'];
 export type SourceItem = Schemas['sourceItem'];
+export type ScenarioTargets = Schemas['scenarioTargets'];
 export type Environment = Schemas['environment'];
 export type RunResults = Schemas['runResults'];
 export type RunResult = Schemas['result'];
@@ -80,6 +81,8 @@ export function createApi(fetchFn: Fetch = (path, init) => fetch(path, init)) {
       request<SourceItem[]>(
         `/environments/${encodeURIComponent(environment)}/scenarios/${encodeURIComponent(scenario)}/sources/${encodeURIComponent(source)}?target=${encodeURIComponent(target)}`
       ),
+    scenarioTargets: (environment: string, scenario: string) =>
+      request<ScenarioTargets>(`/environments/${encodeURIComponent(environment)}/scenarios/${encodeURIComponent(scenario)}/targets`),
     profiles: () => request<{ name: string }[]>('/profiles'),
     listRuns: (query: RunQuery = {}) => {
       const params = new URLSearchParams();

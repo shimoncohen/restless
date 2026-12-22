@@ -9,6 +9,7 @@ import { ApiCatalog } from '../models/apiCatalog';
 import { findEnvironment } from '../models/environment';
 import { fetchSourceItems, sourceOf } from '../models/sourceItems';
 import type { Discovery } from '../models/discovery';
+import { ScenarioTargets } from '../models/scenarioTargets';
 
 @injectable()
 class CatalogController {
@@ -16,7 +17,8 @@ class CatalogController {
     @inject(SERVICES.APP_CONFIG) private readonly config: AppConfig,
     @inject(SERVICES.SCENARIOS) private readonly scenarios: ScenarioSource,
     @inject(SERVICES.DISCOVERY) private readonly discovery: Discovery,
-    @inject(ApiCatalog) private readonly catalog: ApiCatalog
+    @inject(ApiCatalog) private readonly catalog: ApiCatalog,
+    @inject(ScenarioTargets) private readonly targets: ScenarioTargets
   ) {}
 
   public listEnvironments: TypedRequestHandlers['listEnvironments'] = (req, res) => {
@@ -57,6 +59,14 @@ class CatalogController {
       const url = parseTarget(api, req.query.target);
       assertAllowedHost(env, api, url);
       return res.status(httpStatus.OK).json(await fetchSourceItems(this.scenarios, scenario, source, url.href, env.name));
+    } catch (err) {
+      return next(err);
+    }
+  };
+
+  public listScenarioTargets: TypedRequestHandlers['listScenarioTargets'] = async (req, res, next) => {
+    try {
+      return res.status(httpStatus.OK).json(await this.targets.list(req.params.environment, req.params.scenario));
     } catch (err) {
       return next(err);
     }
