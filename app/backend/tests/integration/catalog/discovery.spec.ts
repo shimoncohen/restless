@@ -60,7 +60,7 @@ const service = (namespace: string, name: string, appName: string | undefined, b
   name,
   namespace,
   appName,
-  baseUrls: [base],
+  ports: [{ baseUrl: base, name: undefined, number: 80 }],
   selector: {},
   labels: {},
 });

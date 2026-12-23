@@ -222,7 +222,7 @@ class Discovery {
           source: 'scan',
           base: apiNameOf(svc),
           instance: { name: `${namespace}/${svc.name}`, namespace, service: svc.name },
-          specUrls: svc.baseUrls.map((baseUrl) => ({ baseUrl, specUrl: `${baseUrl}${SPEC_PATH}` })),
+          specUrls: svc.ports.map(({ baseUrl }) => ({ baseUrl, specUrl: `${baseUrl}${SPEC_PATH}` })),
         });
     }
     // Instances of one API are stored one after another, so two of them never race to create the API.

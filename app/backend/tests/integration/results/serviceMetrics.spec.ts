@@ -137,7 +137,16 @@ describe('service metrics', function () {
         },
       },
     });
-    t.kube.services.set(namespace, [{ name: service, namespace, appName: undefined, baseUrls: [baseUrl(service, namespace)], selector, labels: {} }]);
+    t.kube.services.set(namespace, [
+      {
+        name: service,
+        namespace,
+        appName: undefined,
+        ports: [{ baseUrl: baseUrl(service, namespace), name: undefined, number: 80 }],
+        selector,
+        labels: {},
+      },
+    ]);
     return baseUrl(service, namespace);
   };
 
@@ -262,7 +271,9 @@ describe('service metrics', function () {
     it('should copy a target whose Service serves no API spec, so no scan stored it', async function () {
       const { namespace, selector } = recorded('orders-api');
       const target = baseUrl(SERVICE, namespace);
-      t.kube.services.set(namespace, [{ name: SERVICE, namespace, appName: undefined, baseUrls: [target], selector, labels: {} }]);
+      t.kube.services.set(namespace, [
+        { name: SERVICE, namespace, appName: undefined, ports: [{ baseUrl: target, name: undefined, number: 80 }], selector, labels: {} },
+      ]);
       const runId = await ended({ orders: target });
 
       await metrics.copyDue(await afterDelay(runId));
@@ -550,7 +561,16 @@ describe('service metrics', function () {
 
     it('should say notReported for a Service that selects no pods, without asking Prometheus', async function () {
       const target = await scanned('orders-api');
-      t.kube.services.set('team-a', [{ name: SERVICE, namespace: 'team-a', appName: undefined, baseUrls: [target], selector: {}, labels: {} }]);
+      t.kube.services.set('team-a', [
+        {
+          name: SERVICE,
+          namespace: 'team-a',
+          appName: undefined,
+          ports: [{ baseUrl: target, name: undefined, number: 80 }],
+          selector: {},
+          labels: {},
+        },
+      ]);
       const runId = await ended({ orders: target });
 
       await metrics.copyDue(await afterDelay(runId));

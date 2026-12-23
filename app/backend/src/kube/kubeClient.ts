@@ -33,13 +33,19 @@ interface JobPod {
   containers: PodContainer[];
 }
 
+interface ServicePortTarget {
+  baseUrl: string;
+  name: string | undefined;
+  number: number;
+}
+
 interface ServiceTarget {
   name: string;
   namespace: string;
   /** The `app.kubernetes.io/name` label, which several releases of one service share. */
   appName: string | undefined;
   /** One per TCP port, ports named http or https first. */
-  baseUrls: string[];
+  ports: ServicePortTarget[];
   /** The pod label selector of the Service; empty when it selects no pods. */
   selector: Record<string, string>;
   labels: Record<string, string>;
@@ -92,15 +98,17 @@ const portRank = (p: V1ServicePort): number => (p.name === 'http' || p.name === 
 function toServiceTarget(svc: V1Service): ServiceTarget {
   const name = svc.metadata?.name ?? '';
   const namespace = svc.metadata?.namespace ?? '';
-  const baseUrls = (svc.spec?.ports ?? [])
+  const ports = (svc.spec?.ports ?? [])
     .filter((p) => (p.protocol ?? 'TCP') === 'TCP')
     .sort((a, b) => portRank(a) - portRank(b))
     // The origin drops a default port, so port 80 gives the same base URL as the allowlist's host.
-    .map(
-      (p) => new URL(`${p.port === HTTPS_PORT || p.name === 'https' ? 'https' : 'http'}://${name}.${namespace}.svc.cluster.local:${p.port}`).origin
-    );
+    .map((p) => ({
+      baseUrl: new URL(`${p.port === HTTPS_PORT || p.name === 'https' ? 'https' : 'http'}://${name}.${namespace}.svc.cluster.local:${p.port}`).origin,
+      name: p.name,
+      number: p.port,
+    }));
   const labels = svc.metadata?.labels ?? {};
-  return { name, namespace, appName: labels[APP_NAME_LABEL], baseUrls, selector: svc.spec?.selector ?? {}, labels };
+  return { name, namespace, appName: labels[APP_NAME_LABEL], ports, selector: svc.spec?.selector ?? {}, labels };
 }
 
 /** ApiException's own message holds the whole response body and headers; this keeps the Kubernetes Status message. */

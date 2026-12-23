@@ -221,7 +221,7 @@ class ServiceMetrics {
     }
     try {
       if (!services.has(namespace)) services.set(namespace, this.kube.listServices(namespace));
-      const service = (await services.get(namespace))?.find((s) => s.baseUrls.includes(target.origin));
+      const service = (await services.get(namespace))?.find((s) => s.ports.some((p) => p.baseUrl === target.origin));
       if (service === undefined) return nothing('notScanned', 'no Service in the cluster has this address');
       if (Object.keys(service.selector).length === 0) return nothing('notReported', 'the Service selects no pods');
       return await this.query(environment.prometheusUrl, namespace, service.selector, startSec, endSec);

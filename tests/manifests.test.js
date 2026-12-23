@@ -47,7 +47,15 @@ describe('checkManifest', () => {
     expect(checkManifest('orders', { ...valid, targets: { 'orders-api': { labels: {} } } }, files)).toEqual([
       expect.stringMatching(/^orders\/manifest\.yaml: \/targets\/orders-api\/labels /),
     ]);
-    expect(checkManifest('orders', { ...valid, targets: { 'orders-api': { ...selector, port: 80 } } }, files).length).toBeGreaterThan(0);
+    expect(checkManifest('orders', { ...valid, targets: { 'orders-api': { ...selector, protocol: 'tcp' } } }, files).length).toBeGreaterThan(0);
+  });
+
+  it('accepts a target port by name or number, and rejects an empty name, 0, a fraction and a number over 65535', () => {
+    const selector = { labels: { 'app.kubernetes.io/name': 'nginx' } };
+    const withPort = (port) => checkManifest('orders', { ...valid, targets: { 'orders-api': { ...selector, port } } }, files);
+    expect(withPort('http-api')).toEqual([]);
+    expect(withPort(8080)).toEqual([]);
+    for (const port of ['', 0, 80.5, 70000]) expect(withPort(port), String(port)).not.toEqual([]);
   });
 
   it('reports schema errors with the file path', () => {

@@ -36,6 +36,7 @@ interface SourceItem {
 interface TargetSelector {
   labels: Record<string, string>;
   name?: string;
+  port?: string | number;
 }
 
 interface Manifest {

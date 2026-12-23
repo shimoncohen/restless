@@ -74,11 +74,27 @@ describe('FakeKubeClient', () => {
 
   it('should list the Services set per namespace, and fail with a 403 in a forbidden namespace', async () => {
     const kube = new FakeKubeClient();
-    kube.services.set('team-a', [{ name: 'a', namespace: 'team-a', appName: undefined, baseUrls: ['http://127.0.0.1:1'], selector: {}, labels: {} }]);
+    kube.services.set('team-a', [
+      {
+        name: 'a',
+        namespace: 'team-a',
+        appName: undefined,
+        ports: [{ baseUrl: 'http://127.0.0.1:1', name: undefined, number: 1 }],
+        selector: {},
+        labels: {},
+      },
+    ]);
     kube.forbidden.add('team-b');
 
     await expect(kube.listServices('team-a')).resolves.toEqual([
-      { name: 'a', namespace: 'team-a', appName: undefined, baseUrls: ['http://127.0.0.1:1'], selector: {}, labels: {} },
+      {
+        name: 'a',
+        namespace: 'team-a',
+        appName: undefined,
+        ports: [{ baseUrl: 'http://127.0.0.1:1', name: undefined, number: 1 }],
+        selector: {},
+        labels: {},
+      },
     ]);
     await expect(kube.listServices('other')).resolves.toEqual([]);
     await expect(kube.listServices('team-b')).rejects.toSatisfy((err: unknown) => err instanceof ApiException && err.code === 403);
