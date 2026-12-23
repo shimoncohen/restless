@@ -188,7 +188,7 @@ export function formFromRun(run: Run): RunForm {
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
-const TARGETS_KEY = 'restless.targets';
+const TARGETS_KEY = 'restless.targetsByEnvironment';
 const STARTED_BY_KEY = 'restless.startedBy';
 
 function read(key: string, storage?: Pick<Storage, 'getItem'>): string | null {
@@ -207,17 +207,27 @@ function write(key: string, value: string, storage?: Store): void {
   }
 }
 
-export function loadTargets(storage?: Pick<Storage, 'getItem'>): Record<string, string> {
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+
+function loadAllTargets(storage?: Pick<Storage, 'getItem'>): Record<string, unknown> {
   try {
     const parsed: unknown = JSON.parse(read(TARGETS_KEY, storage) ?? '{}');
-    return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, string>) : {};
+    return isObject(parsed) ? parsed : {};
   } catch {
     return {};
   }
 }
 
-export const saveTargets = (targets: Record<string, string>, storage?: Store): void =>
-  write(TARGETS_KEY, JSON.stringify({ ...loadTargets(storage), ...targets }), storage);
+export function loadTargets(environment: string, storage?: Pick<Storage, 'getItem'>): Record<string, string> {
+  const saved = loadAllTargets(storage)[environment];
+  return isObject(saved) ? (saved as Record<string, string>) : {};
+}
+
+export const saveTargets = (environment: string, targets: Record<string, string>, storage?: Store): void =>
+  write(TARGETS_KEY, JSON.stringify({ ...loadAllTargets(storage), [environment]: { ...loadTargets(environment, storage), ...targets } }), storage);
+
+export const targetsForEnvironment = (environment: string, typed: Record<string, Record<string, string>>, storage?: Pick<Storage, 'getItem'>): Record<string, string> =>
+  typed[environment] ?? loadTargets(environment, storage);
 
 export const loadStartedBy = (storage?: Pick<Storage, 'getItem'>): string => read(STARTED_BY_KEY, storage) ?? '';
 

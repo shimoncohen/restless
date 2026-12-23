@@ -1,6 +1,6 @@
 import { Accordion, AccordionDetails, AccordionSummary, Alert, Autocomplete, Box, Button, Divider, TextField, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery } from '@mui/material';
 import { LineChart, lineClasses } from '@mui/x-charts/LineChart';
-import { Fragment, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { api, type Scenario, type SourceItem } from '../api';
 import { ErrorAlert, Panel, StatusIcon } from '../components/common';
@@ -20,6 +20,7 @@ import {
   loadTargets,
   saveStartedBy,
   saveTargets,
+  targetsForEnvironment,
   sourceApisOf,
   targetOptionsOf,
   validateRunForm,
@@ -331,13 +332,13 @@ function Summary({ items }: { items: [string, string][] }) {
 
 function initialForm(search: URLSearchParams, state: unknown): RunForm {
   const from = (state as { form?: RunForm } | null)?.form;
-  if (from) return { ...from, targets: { ...loadTargets(), ...from.targets } };
+  if (from) return { ...from, targets: { ...loadTargets(from.environment), ...from.targets } };
   const scenario = search.get('scenario') ?? '';
   return {
     environment: '',
     items: [emptyItem(scenario)],
     overall: emptyGoals(),
-    targets: loadTargets(),
+    targets: {},
     startedBy: loadStartedBy(),
     confirmEnvironment: '',
   };
@@ -348,6 +349,8 @@ export function NewRun() {
   const location = useLocation();
   const [search] = useSearchParams();
   const [form, setForm] = useState(() => initialForm(search, location.state));
+  const [targetsEnvironment, setTargetsEnvironment] = useState(form.environment);
+  const typedTargets = useRef<Record<string, Record<string, string>>>({});
   const [problem, setProblem] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
   const environments = useLoad(() => api.environments(), 'environments');
@@ -371,7 +374,14 @@ export function NewRun() {
   const checks = preStartChecks(environment, usedScenarios, form.targets, preview?.peak);
 
   useEffect(() => {
-    if (!environment || found.data === undefined) return;
+    if (!environment) return;
+    if (targetsEnvironment !== environment.name) {
+      if (targetsEnvironment !== '') typedTargets.current[targetsEnvironment] = form.targets;
+      setTargetsEnvironment(environment.name);
+      setForm({ ...form, targets: targetsForEnvironment(environment.name, typedTargets.current) });
+      return;
+    }
+    if (found.data === undefined) return;
     const targets = withSingleTargets(form.targets, targetOptions);
     if (targets !== form.targets) setForm({ ...form, targets });
   });
@@ -387,7 +397,7 @@ export function NewRun() {
     setSubmitting(true);
     try {
       const run = await api.createRun(buildRunRequest(effective, environment?.isProd ?? false, scenarios.data ?? []));
-      saveTargets(effective.targets);
+      saveTargets(effective.environment, effective.targets);
       saveStartedBy(effective.startedBy.trim());
       void navigate(`/run/${run.id}`);
     } catch (err) {
@@ -502,7 +512,7 @@ export function NewRun() {
             <Box sx={{ mt: 2 }}>
               <Typography variant="h3">Targets</Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
-                The base URL each scenario sends its requests to, and the API it reads its values from, if any. Pick one the catalog or the scenario&apos;s target selectors found, or type one on the environment&apos;s allowed hosts. The last value you used is remembered in this browser.
+                The base URL each scenario sends its requests to, and the API it reads its values from, if any. Pick one the catalog or the scenario&apos;s target selectors found, or type one on the environment&apos;s allowed hosts. The last value you used in each environment is remembered in this browser.
               </Typography>
               {usedScenarios.map((name, index) => (
                 <Field key={name} id={`target-${index}`} label={`Target URL for ${name}`}>

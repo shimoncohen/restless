@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Run, Scenario } from './api';
-import { buildRunRequest, emptyGoals, emptyItem, formFromRun, goalsFromForm, loadTargets, saveTargets, targetOptionsOf, validateRunForm, withSingleTargets, withScenario, type RunForm } from './runForm';
+import { buildRunRequest, emptyGoals, emptyItem, formFromRun, goalsFromForm, loadTargets, saveTargets, targetOptionsOf, targetsForEnvironment, validateRunForm, withSingleTargets, withScenario, type RunForm } from './runForm';
 
 const form = (): RunForm => ({
   environment: 'local',
@@ -240,13 +240,49 @@ describe('runForm', () => {
     });
   });
 
-  it('should remember targets and merge with earlier ones', () => {
+  it('should remember targets per environment and merge with earlier ones', () => {
     const storage = memory();
 
-    saveTargets({ a: 'http://a.test' }, storage);
-    saveTargets({ b: 'http://b.test' }, storage);
+    saveTargets('dev', { a: 'http://a.dev' }, storage);
+    saveTargets('dev', { b: 'http://b.dev' }, storage);
+    saveTargets('qa', { a: 'http://a.qa' }, storage);
 
-    expect(loadTargets(storage)).toEqual({ a: 'http://a.test', b: 'http://b.test' });
+    expect(loadTargets('dev', storage)).toEqual({ a: 'http://a.dev', b: 'http://b.dev' });
+    expect(loadTargets('qa', storage)).toEqual({ a: 'http://a.qa' });
+  });
+
+  it('should not show a value saved for one environment in another', () => {
+    const storage = memory();
+    saveTargets('dev', { a: 'http://a.dev' }, storage);
+
+    expect(loadTargets('qa', storage)).toEqual({});
+  });
+
+  it('should ignore the old flat storage format', () => {
+    const storage = memory();
+    storage.setItem('restless.targets', JSON.stringify({ a: 'http://old.test' }));
+
+    expect(loadTargets('dev', storage)).toEqual({});
+    saveTargets('dev', { a: 'http://a.dev' }, storage);
+    expect(loadTargets('dev', storage)).toEqual({ a: 'http://a.dev' });
+  });
+
+  it('should treat junk in the store as empty', () => {
+    const storage = memory();
+    storage.setItem('restless.targetsByEnvironment', '{"dev": 5');
+    expect(loadTargets('dev', storage)).toEqual({});
+
+    storage.setItem('restless.targetsByEnvironment', '{"dev": "x"}');
+    expect(loadTargets('dev', storage)).toEqual({});
+  });
+
+  it('should replace junk in the store on the next save', () => {
+    const storage = memory();
+    storage.setItem('restless.targetsByEnvironment', '{"dev": 5');
+
+    saveTargets('dev', { a: 'http://a.dev' }, storage);
+
+    expect(loadTargets('dev', storage)).toEqual({ a: 'http://a.dev' });
   });
 
   it('should treat a broken store as empty and not throw on save', () => {
@@ -259,8 +295,32 @@ describe('runForm', () => {
       },
     };
 
-    expect(loadTargets(broken)).toEqual({});
-    expect(() => saveTargets({ a: 'x' }, broken)).not.toThrow();
+    expect(loadTargets('dev', broken)).toEqual({});
+    expect(() => saveTargets('dev', { a: 'x' }, broken)).not.toThrow();
+  });
+});
+
+describe('targetsForEnvironment', () => {
+  it('should restore what was typed for an environment when switching back', () => {
+    const typed = { dev: { a: 'http://typed.dev' }, qa: { a: 'http://typed.qa' } };
+
+    expect(targetsForEnvironment('dev', typed, memory())).toEqual({ a: 'http://typed.dev' });
+    expect(targetsForEnvironment('qa', typed, memory())).toEqual({ a: 'http://typed.qa' });
+  });
+
+  it('should not carry an auto-filled value into another environment', () => {
+    const typed = { dev: withSingleTargets({}, { a: ['http://a.dev'] }) };
+    const filled = withSingleTargets(targetsForEnvironment('qa', typed, memory()), { a: ['http://a.qa'] });
+
+    expect(filled).toEqual({ a: 'http://a.qa' });
+  });
+
+  it('should fall back to the saved values of that environment only', () => {
+    const storage = memory();
+    saveTargets('dev', { a: 'http://a.dev' }, storage);
+
+    expect(targetsForEnvironment('dev', {}, storage)).toEqual({ a: 'http://a.dev' });
+    expect(targetsForEnvironment('qa', {}, storage)).toEqual({});
   });
 });
 
