@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/shimoncohen/restless/compare/app-v0.8.0...app-v0.8.1) (2026-12-23)
+
+
+### 🐛 Bug Fixes
+
+* **chart:** keep the scenario check pod out of the Service ([#38](https://github.com/shimoncohen/restless/issues/38)) ([c470abd](https://github.com/shimoncohen/restless/commit/c470abd8c54fbdf424e4e39011be1cf4f50f90ff))
+
 ## [0.8.0](https://github.com/shimoncohen/restless/compare/app-v0.7.0...app-v0.8.0) (2026-12-23)
 
 
