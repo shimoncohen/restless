@@ -175,6 +175,15 @@ describe.skipIf(!hasHelm)('helm chart', () => {
       }
     });
 
+    it('keeps the scenario check pod out of the Service', () => {
+      const listed = render(valuesFile, ['--set-json', 'appConfig.kubernetes.scenarioImages=["reg/a:1"]']);
+      const labels = listed.ofKind('Job')[0].spec.template.metadata.labels;
+      const selector = listed.ofKind('Service')[0].spec.selector;
+
+      expect(labels['app.kubernetes.io/instance']).toBe(selector['app.kubernetes.io/instance']);
+      expect(Object.entries(selector).every(([key, value]) => labels[key] === value)).toBe(false);
+    });
+
     it('renders no password and no Secret', () => {
       expect(out.ofKind('Secret')).toEqual([]);
       const literalPasswords = out.objects
