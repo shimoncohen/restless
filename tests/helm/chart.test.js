@@ -142,6 +142,39 @@ describe.skipIf(!hasHelm)('helm chart', () => {
       expect(listed.ofKind('ConfigMap')[0].data['app.yaml']).toMatch(/scenarioImages:\s+- reg\/a:1\s+- reg\/b:2/);
     });
 
+    it('renders no scenario check Job when no scenario images are listed', () => {
+      const empty = render(valuesFile, ['--set-json', 'appConfig.kubernetes.scenarioImages=[]']);
+      expect(empty.ofKind('Job')).toEqual([]);
+    });
+
+    it('checks each listed scenario image against the runs image before install and upgrade', () => {
+      const listed = render(valuesFile, ['--set-json', 'appConfig.kubernetes.scenarioImages=["reg/a:1","reg/b:2"]']);
+      const jobs = listed.ofKind('Job');
+      expect(jobs).toHaveLength(1);
+      const [job] = jobs;
+      const spec = job.spec.template.spec;
+      const runsImage = pod.initContainers[0].image;
+      const script = readFileSync(join(chart, 'files', 'check-scenario-image.sh'), 'utf8');
+
+      expect(job.metadata.annotations).toEqual({
+        'helm.sh/hook': 'pre-install,pre-upgrade',
+        'helm.sh/hook-delete-policy': 'before-hook-creation,hook-succeeded',
+      });
+      expect(job.spec.backoffLimit).toBe(0);
+      expect(spec.restartPolicy).toBe('Never');
+      expect(spec.imagePullSecrets).toEqual(pod.imagePullSecrets);
+      expect(spec.initContainers.map((c) => [c.image, c.command])).toEqual([
+        [runsImage, ['cp', '/scenarios/version.txt', '/work/version.txt']],
+      ]);
+      expect(spec.containers.map((c) => [c.image, c.command, c.env])).toEqual([
+        ['reg/a:1', ['sh', '-c', script], [{ name: 'IMAGE', value: 'reg/a:1' }]],
+        ['reg/b:2', ['sh', '-c', script], [{ name: 'IMAGE', value: 'reg/b:2' }]],
+      ]);
+      for (const c of [...spec.initContainers, ...spec.containers]) {
+        expect(c.securityContext).toEqual(pod.initContainers[0].securityContext);
+      }
+    });
+
     it('renders no password and no Secret', () => {
       expect(out.ofKind('Secret')).toEqual([]);
       const literalPasswords = out.objects
@@ -320,3 +353,32 @@ function writeTemp(text) {
   writeFileSync(file, text);
   return file;
 }
+
+describe('check-scenario-image.sh', () => {
+  const script = join(chart, 'files', 'check-scenario-image.sh');
+  const dir = mkdtempSync(join(tmpdir(), 'scenario-check-'));
+  writeFileSync(join(dir, 'version.txt'), '0.4.0\n');
+
+  function check(marker) {
+    writeFileSync(join(dir, 'marker.yaml'), marker);
+    const env = { ...process.env, IMAGE: 'reg/a:1', VERSION_FILE: join(dir, 'version.txt'), MARKER: join(dir, 'marker.yaml') };
+    return spawnSync('sh', [script], { encoding: 'utf8', env });
+  }
+
+  it.each([
+    ['the same version', 'name: r\nrunner: 0.4.0\n'],
+    ['another patch version, quoted', 'name: r\nrunner: "0.4.2"\n'],
+  ])('passes a marker with %s', (_, marker) => {
+    expect(check(marker).status).toBe(0);
+  });
+
+  it.each([
+    ['another minor version', 'name: r\nrunner: 0.3.0\n', 'built for runner 0.3.0, but appConfig.kubernetes.image is runner 0.4.0'],
+    ['another major version', 'runner: 1.4.0\n', 'built for runner 1.4.0'],
+    ['no runner', 'name: r\n', 'built for runner unknown'],
+  ])('fails a marker with %s', (_, marker, message) => {
+    const res = check(marker);
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain(message);
+  });
+});

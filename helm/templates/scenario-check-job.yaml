@@ -1,0 +1,65 @@
+{{- $scenarioImages := .Values.appConfig.kubernetes.scenarioImages | default list }}
+{{- if $scenarioImages }}
+{{- $pullSecret := include "restless.imagePullSecretName" . -}}
+{{- $resources := ternary .Values.resources.value dict .Values.resources.enabled -}}
+# The Deployment is Recreate, so a scenario image the backend refuses would take it down; this fails the upgrade first.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "restless.fullname" . }}-scenario-check
+  labels:
+    {{- include "restless.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        {{- include "restless.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: scenario-check
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- if $pullSecret }}
+      imagePullSecrets:
+        - name: {{ $pullSecret | quote }}
+      {{- end }}
+      initContainers:
+        - name: runner-version
+          image: {{ .Values.appConfig.kubernetes.image }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: [cp, /scenarios/version.txt, /work/version.txt]
+          volumeMounts:
+            - name: work
+              mountPath: /work
+          resources:
+            {{- toYaml $resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+      containers:
+        {{- range $i, $image := $scenarioImages }}
+        - name: scenarios-{{ $i }}
+          image: {{ $image | quote }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          command: [sh, -c, {{ $.Files.Get "files/check-scenario-image.sh" | quote }}]
+          env:
+            - name: IMAGE
+              value: {{ $image | quote }}
+          volumeMounts:
+            - name: work
+              mountPath: /work
+              readOnly: true
+          resources:
+            {{- toYaml $resources | nindent 12 }}
+          securityContext:
+            {{- toYaml $.Values.containerSecurityContext | nindent 12 }}
+        {{- end }}
+      volumes:
+        - name: work
+          emptyDir: {}
+{{- end }}

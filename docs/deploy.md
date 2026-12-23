@@ -110,5 +110,12 @@ a backup exists before an upgrade that adds migrations (`app/backend/src/db/pris
 
 Scenario repos reach a deployment as images listed in `appConfig.kubernetes.scenarioImages`. How they are built and
 loaded is in [scenario-repos.md](scenario-repos.md#scenario-images).
+When `scenarioImages` lists any image, `helm install` and `helm upgrade` first run a Helm hook Job, named after the
+Deployment plus `-scenario-check`, before they change anything. It reads the `runner` field of each image's marker
+and fails the release when its major or minor version differs from the runner version of `appConfig.kubernetes.image`
+(the Deployment, and the old backend, are then left as they were). The failing container's log names the image. The
+Job pulls with `cloudProvider.imagePullSecretName` in the release namespace, like the backend. It is deleted once it
+passes; a failed Job stays, so its log can be read, until the next install or upgrade replaces it. With no scenario
+images there is no Job.
 After each deploy, start a short smoke run of every scenario: unit tests use made-up hosts, so a target or source
 that needs a token, or that the cluster can't reach, only fails on the cluster.
