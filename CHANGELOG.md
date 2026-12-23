@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.8.0](https://github.com/shimoncohen/restless/compare/app-v0.7.0...app-v0.8.0) (2026-12-23)
+
+
+### 🎉 Features
+
+* fail an install or upgrade on a scenario image built for another runner ([#34](https://github.com/shimoncohen/restless/issues/34)) ([eb0b947](https://github.com/shimoncohen/restless/commit/eb0b9474635f83646729be4073f032c1c19dcda8))
+* let a scenario target pick one Service port ([#36](https://github.com/shimoncohen/restless/issues/36)) ([3d14ceb](https://github.com/shimoncohen/restless/commit/3d14ceb71ab39e15963c504c38db4f568cbc4b8f))
+
+
+### 🐛 Bug Fixes
+
+* keep run form targets per environment ([#37](https://github.com/shimoncohen/restless/issues/37)) ([6a84409](https://github.com/shimoncohen/restless/commit/6a844098f9a0677b4514fb0d7a2dafcb345923c7)), closes [#32](https://github.com/shimoncohen/restless/issues/32)
+
 ## [0.7.0](https://github.com/shimoncohen/restless/compare/app-v0.6.2...app-v0.7.0) (2026-12-22)
 
 
