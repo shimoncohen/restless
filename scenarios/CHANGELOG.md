@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/shimoncohen/restless/compare/scenarios-v0.4.0...scenarios-v0.5.0) (2026-12-23)
+
+
+### 🎉 Features
+
+* let a scenario target pick one Service port ([#36](https://github.com/shimoncohen/restless/issues/36)) ([3d14ceb](https://github.com/shimoncohen/restless/commit/3d14ceb71ab39e15963c504c38db4f568cbc4b8f))
+
 ## [0.4.0](https://github.com/shimoncohen/restless/compare/scenarios-v0.3.1...scenarios-v0.4.0) (2026-12-22)
 
 
