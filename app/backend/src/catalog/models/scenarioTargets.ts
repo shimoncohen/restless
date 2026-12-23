@@ -17,6 +17,9 @@ const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/
 /** `*` matches any text, everything else only itself, over the whole name. */
 const namePattern = (pattern: string): RegExp => new RegExp(`^${pattern.split('*').map(escapeRegExp).join('.*')}$`);
 
+const selectedUrls = (svc: ServiceTarget, selector: TargetSelector): string[] =>
+  svc.ports.filter((p) => selector.port === undefined || p.name === selector.port || p.number === selector.port).map((p) => p.baseUrl);
+
 const matches = (svc: ServiceTarget, selector: TargetSelector): boolean =>
   Object.entries(selector.labels).every(([key, value]) => svc.labels[key] === value) &&
   (selector.name === undefined || namePattern(selector.name).test(svc.name));
@@ -47,7 +50,7 @@ class ScenarioTargets {
     const targets = Object.fromEntries(
       names.map((name) => {
         const selector = manifest.targets?.[name];
-        const selected = selector ? services.filter((svc) => matches(svc, selector)).flatMap((svc) => svc.baseUrls) : [];
+        const selected = selector ? services.filter((svc) => matches(svc, selector)).flatMap((svc) => selectedUrls(svc, selector)) : [];
         return [name, [...new Set([...(catalog.get(name) ?? []), ...selected])].filter((url) => onAllowedHost(env, url))];
       })
     );

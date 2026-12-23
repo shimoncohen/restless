@@ -65,7 +65,11 @@
             "description": "The Service has each of these labels with this exact value.",
             "additionalProperties": { "type": "string" }
           },
-          "name": { "type": "string", "minLength": 1, "description": "The whole Service name fits this pattern, where * matches any text." }
+          "name": { "type": "string", "minLength": 1, "description": "The whole Service name fits this pattern, where * matches any text." },
+          "port": {
+            "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "integer", "minimum": 1, "maximum": 65535 }],
+            "description": "Offer only the URL of the Service port with this name or number."
+          }
         }
       }
     }

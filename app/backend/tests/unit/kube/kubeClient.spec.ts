@@ -163,7 +163,7 @@ describe('K8sKubeClient', () => {
     expect(core.listNamespacedPod).toHaveBeenCalledWith({ namespace: NAMESPACE, labelSelector: 'restless/run-id=a' });
   });
 
-  it('should list the Services of any namespace with their labels, app name label and a base URL per TCP port, http ports first, without ExternalName ones', async () => {
+  it('should list the Services of any namespace with their labels, app name label and a base URL with its port name and number per TCP port, http ports first, without ExternalName ones', async () => {
     const { core, client } = stubs();
     core.listNamespacedService.mockResolvedValueOnce({
       items: [
@@ -189,7 +189,10 @@ describe('K8sKubeClient', () => {
         name: 'main-orders-api',
         namespace: 'team-a',
         appName: 'orders-api',
-        baseUrls: ['http://main-orders-api.team-a.svc.cluster.local', 'http://main-orders-api.team-a.svc.cluster.local:9090'],
+        ports: [
+          { baseUrl: 'http://main-orders-api.team-a.svc.cluster.local', name: 'http', number: 80 },
+          { baseUrl: 'http://main-orders-api.team-a.svc.cluster.local:9090', name: 'metrics', number: 9090 },
+        ],
         selector: { 'app.kubernetes.io/name': 'orders-api', 'app.kubernetes.io/instance': 'main' },
         labels: { 'app.kubernetes.io/name': 'orders-api' },
       },
@@ -197,11 +200,14 @@ describe('K8sKubeClient', () => {
         name: 'gateway',
         namespace: 'team-a',
         appName: undefined,
-        baseUrls: ['https://gateway.team-a.svc.cluster.local:8443', 'https://gateway.team-a.svc.cluster.local'],
+        ports: [
+          { baseUrl: 'https://gateway.team-a.svc.cluster.local:8443', name: 'https', number: 8443 },
+          { baseUrl: 'https://gateway.team-a.svc.cluster.local', name: undefined, number: 443 },
+        ],
         selector: {},
         labels: {},
       },
-      { name: 'portless', namespace: 'team-a', appName: undefined, baseUrls: [], selector: {}, labels: {} },
+      { name: 'portless', namespace: 'team-a', appName: undefined, ports: [], selector: {}, labels: {} },
     ]);
     expect(core.listNamespacedService).toHaveBeenCalledWith({ namespace: 'team-a' });
   });

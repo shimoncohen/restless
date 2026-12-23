@@ -157,15 +157,21 @@ targets:
     name: "*catalog-nginx*"
 ```
 
-Each entry takes `labels`, required and with at least one label, and an optional `name`; any other key fails the
-manifest. A Service is selected when it has every listed label with exactly that value and, when `name` is set, its
+Each entry takes `labels`, required and with at least one label, and optional `name` and `port`; any other key fails
+the manifest. A Service is selected when it has every listed label with exactly that value and, when `name` is set, its
 whole name fits the pattern. The pattern is case-sensitive, `*` matches any text including none, and every other
 character matches only itself.
 
+`port` is a port name such as `http-api` (a non-empty string, matched exactly, so `"8080"` is a name) or a port number
+(an integer from 1 to 65535). A Service often has a second port, such as `metrics`, next to the main one; setting
+`port` offers only the URL of the Service port with that name or number, and a selected Service without such a port
+gives no URL. It limits only the selected Services' URLs, not the catalog's.
+
 The selected Services of the environment's `scanNamespaces` add their base URLs after the catalog's, one per TCP port
-with ports named `http` or `https` first. Only URLs on the environment's `allowedHosts` are offered. Without a
-`targets` entry, a target is offered only the catalog's URLs, as before. The run form fills in a target that is
-offered exactly one URL and has no value yet; otherwise it lists the URLs to pick from, or the URL is typed.
+(only the one named by `port`, when set): ports named `http` or `https` first, then the rest in the Service's order.
+Only URLs on the environment's `allowedHosts` are offered. Without a `targets` entry, a target is offered only the
+catalog's URLs, as before. The run form fills in a target that is offered exactly one URL and has no value yet;
+otherwise it lists the URLs to pick from, or the URL is typed.
 
 A `targets` key that is neither the `service` nor a source's `api` fails the manifest: `npm run scenarios:verify`
 reports it, and the backend skips the scenario with a warning.

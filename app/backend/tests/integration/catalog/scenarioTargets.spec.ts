@@ -28,7 +28,7 @@ const service = (namespace: string, name: string, labels: Record<string, string>
   name,
   namespace,
   appName: labels['app.kubernetes.io/name'],
-  baseUrls,
+  ports: baseUrls.map((baseUrl, i) => ({ baseUrl, name: i === 0 ? 'http-api' : 'metrics', number: i === 0 ? 8080 : 9090 })),
   selector: {},
   labels,
 });
@@ -98,6 +98,37 @@ describe('scenario targets', function () {
     ]);
 
     expect((await listTargets()).targets['my-catalog']).toEqual(['http://other.test:8080', 'http://other.test:8081']);
+  });
+
+  describe('with a port in the selector', function () {
+    const withPort = (port: string | number | undefined): Manifest => ({
+      ...manifest,
+      name: 'gateway-port',
+      targets: { 'my-gateway': { labels: GATEWAY_LABELS, ...(port === undefined ? {} : { port }) } },
+    });
+    const urls = async (port: string | number | undefined): Promise<string[]> => {
+      const withPorts = withPort(port);
+      scenarios.manifests.push(withPorts);
+      t.kube.services.set('team-a', [service('team-a', 'my-gateway', GATEWAY_LABELS, ['http://other.test:8080', 'http://other.test:9090'])]);
+      return (await listTargets(withPorts.name)).targets['my-gateway'] ?? [];
+    };
+
+    it('should list only the URL of the port with that name', async function () {
+      await expect(urls('metrics')).resolves.toEqual(['http://other.test:9090']);
+    });
+
+    it('should list only the URL of the port with that number', async function () {
+      await expect(urls(8080)).resolves.toEqual(['http://other.test:8080']);
+    });
+
+    it('should list no URL of a Service without such a port', async function () {
+      await expect(urls('grpc')).resolves.toEqual([]);
+      await expect(urls(1234)).resolves.toEqual([]);
+    });
+
+    it('should list every port without a port in the selector', async function () {
+      await expect(urls(undefined)).resolves.toEqual(['http://other.test:8080', 'http://other.test:9090']);
+    });
   });
 
   it('should list the matching Services of every scanned namespace, but not of a namespace that is not scanned', async function () {
