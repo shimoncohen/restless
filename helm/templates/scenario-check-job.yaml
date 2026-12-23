@@ -18,7 +18,8 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "restless.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/name: {{ include "restless.name" . }}-scenario-check
+        app.kubernetes.io/instance: {{ .Release.Name }}
         app.kubernetes.io/component: scenario-check
     spec:
       restartPolicy: Never
