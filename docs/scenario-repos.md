@@ -36,7 +36,9 @@ docker build -f docker/scenario-repo.Dockerfile --build-arg RUNNER=<runner image
 
 The backend reads `_repos/` at start and refuses to start when a repo's `runner` has a different major
 or minor version than `scenarios/version.txt`, the runner's own version (patch versions may differ).
-That keeps a repo built for an older runner from running against a newer one. `GET /repos` lists the
+That keeps a repo built for an older runner from running against a newer one. The chart checks the same rule before
+an install or upgrade: a hook Job runs each listed image and fails the release while the old backend still serves, so
+rebuild each scenario image on a new runner's minor version before deploying it. `GET /repos` lists the
 loaded repos, and each scenario in `GET /scenarios` says which repo it comes from.
 
 ### Scenario repos
