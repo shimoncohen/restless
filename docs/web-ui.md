@@ -55,5 +55,7 @@ Requirements: Node, as in the README's [Requirements](../README.md#requirements)
   job in CI runs the same.
 
 Limits of this version: time series charts appear once a run has been collected, and each
-target URL the run form does not offer (see [Target URLs](scenarios.md#target-urls)) is typed in it (the last value is
-remembered in the browser). An empty target offered exactly one URL is filled in; with several, pick one.
+target URL the run form does not offer (see [Target URLs](scenarios.md#target-urls)) is typed in it. The last value used
+in each environment is remembered in this browser only, never shown in another environment and never shared with
+other people; a remembered value counts as a value. An empty target offered exactly one URL is filled in; with
+several, pick one.
